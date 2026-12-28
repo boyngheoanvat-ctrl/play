@@ -14,6 +14,19 @@ Web quản lý danh sách và theo dõi nhiệm vụ Play Together trên trình 
 
 Ba mục hướng dẫn trên có nút **Sao chép link hướng dẫn**. Liên kết chỉ chứa địa chỉ trang và tên mục.
 
+## Tự động và tiện ích
+
+[Tự động](https://eri-play-together-45bbb9.beadedconch2.chatgpt.site/#tu-dong) có tám mục gồm Nông trại, Câu cá, Thu thập, Đào kho báu, Đào cổ vật, Bọ / côn trùng, Thẻ và Thời tiết.
+
+1. Chọn hồ sơ trên máy. Khi chưa chọn, các mục tiêu và tiện ích dùng danh sách chung riêng trong trình duyệt.
+2. Mở [Nông trại](https://eri-play-together-45bbb9.beadedconch2.chatgpt.site/#tu-dong/garden) và chọn loại hạt. Kiểm tra thời gian gợi ý từ danh mục 2.34.1, nhập số lượng mong muốn rồi bấm **Tạo mục tiêu**.
+3. Giữ web mở ở hồ sơ này để nhận nhắc giờ. Nếu trình duyệt tạm dừng, thông báo có thể trễ. **Tải lịch** cho phép lưu lần nhắc hiện tại vào một tệp .ics. Lịch đã nhập bên ngoài cần cập nhật thủ công khi thay đổi kế hoạch.
+4. Thu hoạch trong game rồi bấm **Ghi** trên web. Web cộng số lượng vào ba lô, tính tiến độ và hẹn lại khi bạn bật tùy chọn đó.
+
+[Tiện ích](https://eri-play-together-45bbb9.beadedconch2.chatgpt.site/#tien-ich) gồm Ba lô & trang bị, Shop công cụ, Bản đồ · ESP, Chuyển map & khu, Lịch sử, Gói của tôi và [Hướng dẫn](https://eri-play-together-45bbb9.beadedconch2.chatgpt.site/#tien-ich/help). Có thể lập dự toán với giá tự nhập, đặt ghim trên bản đồ Plaza, sắp xếp điểm đến và xuất nhật ký CSV. Mục Gói của tôi theo dõi ngày hết hạn tự ghi.
+
+Các tính năng này hoạt động trên dữ liệu người dùng ghi nhận trong trình duyệt. Trang không kết nối phiên game, tự điều khiển nhân vật, đọc thực thể ẩn, mua vật phẩm hay xác minh tài khoản. Xóa hồ sơ cũng xóa dữ liệu tiện ích riêng của hồ sơ đó. Danh sách tài khoản xuất ra không chứa dữ liệu tiện ích.
+
 **Chạy, Farm nhân sâm và Nguồn proxy** hiển thị thông tin đã nhập. Website không tự chơi hoặc đổi IP.
 
 Có thể phục vụ trực tiếp thư mục này bằng máy chủ web tĩnh. Khi thử trên máy, chạy `python3 -m http.server 8000 --bind 127.0.0.1` rồi truy cập [trang cục bộ](http://127.0.0.1:8000/).

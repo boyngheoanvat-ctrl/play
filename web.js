@@ -1,4 +1,5 @@
 import {modes,viaKinds,viaLabels,stateOf,stateNames,fold,match,uniqueKey,localProfile,cleanRecord,columns,parseInput,addRecords,fieldValue,filterExport,serialize} from "./records.js";
+import {createTools} from "./tools.js";
 import {startStorage,persist} from "./storage.js";
 
 const all=(query,parent=document)=>Array.from(parent.querySelectorAll(query));
@@ -19,13 +20,14 @@ const icon=n=>'<i data-ico="'+n+'"></i>';
 const problem=e=>{const m=e?.message||"Không hoàn thành được thao tác.";toast(m);writeLog("ERROR",m)};
 const setHTML=(id,s)=>{$(id).innerHTML=s;veIco($(id))};
 const pages={
+ "tu-dong":["Tự động","Hẹn giờ và theo dõi mục tiêu"],"tien-ich":["Tiện ích","Công cụ trên thiết bị này"],
  tongquan:["Tổng quan","Dữ liệu trên thiết bị này"],chay:["Chạy","Tiến trình đã lưu"],farm:["Farm nhân sâm","Thông tin vật phẩm"],
  "px-xoay":["Proxy xoay","Nguồn đã nhập"],"px-rieng":["Proxy riêng","Nguồn đã nhập"],"px-free":["Proxy free","Nguồn đã nhập"],
  "px-device":["Proxy mạng máy","Nguồn đã nhập"],"px-tor":["Mạng Tor","Nguồn đã nhập"],
  acc:["Tài khoản","Danh sách và nhóm"],nhap:["Nhập acc","Nạp acc có sẵn vào kho"],
  kiemtra:["Kiểm tra máy","Khả năng của trình duyệt"],gioithieu:["Giới thiệu","Tác giả và cách dùng"]
 };
-let records=[],storeMode,where="tongquan",groupNames=[],popup=null,returnFocus;
+let records=[],storeMode,where="tongquan",currentRoute="tongquan",groupNames=[],popup=null,returnFocus;
 let filtered=[],scheduleMode="",stateSearch="",modeSearch="",selected=new Set();
 let stopImport=false,busy=false,editing=null;
 let currentLog=[],deletion=null;
@@ -85,7 +87,10 @@ function theme(dark){
 }
 on("btnTheme",()=>{const d=!document.documentElement.classList.contains("dark");theme(d);writePref("ptgTheme",d?"dark":"light")});
 function go(key,remember=true){
+  const route=key;
+  if(/^(tu-dong|tien-ich)\//.test(key))key=key.split("/")[0];
   if(!Object.hasOwn(pages,key))key="tongquan";
+  currentRoute=key==="tu-dong"||key==="tien-ich"?route:key;
   where=key;
   for(const sec of all(".page"))sec.classList.toggle("hide",sec.dataset.page!==key);
   for(const el of all("nav [data-go]")){
@@ -101,7 +106,7 @@ function go(key,remember=true){
   if(showSources)proxyTab.removeAttribute("aria-current");
   alignTabs(remember);
   if(remember){
-    if(location.hash.slice(1)!==key)history.pushState(null,"","#"+key);
+    if(location.hash.slice(1)!==currentRoute)history.pushState(null,"","#"+currentRoute);
     $("pgTitle").focus({preventScroll:true});
   }
   writePref("ptgTrang",key);
@@ -172,7 +177,7 @@ function closePanel(){
   if(!popup)return;
   if((popup==="guestDialog"&&gameMethods.has(location.hash.slice(1)))||
      (popup==="profileDialog"&&location.hash==="#ho-so")){
-    history.replaceState(null,"","#"+where);
+    history.replaceState(null,"","#"+currentRoute);
   }
   if(popup==="profileDialog"){
     $("profileNick").value="";
@@ -213,7 +218,7 @@ async function copyText(s){
 }
 function download(name,txt,ext="txt"){
   if(!txt){toast("Chưa có dữ liệu để tải.");return}
-  const type=({txt:"text/plain",csv:"text/csv",json:"application/json",jsonl:"application/x-ndjson"})[ext];
+  const type=({txt:"text/plain",csv:"text/csv",ics:"text/calendar",json:"application/json",jsonl:"application/x-ndjson"})[ext];
   const url=URL.createObjectURL(new Blob([ext==="csv"?"\ufeff":"",txt],{type:type+";charset=utf-8"}));
   const a=document.createElement("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -369,7 +374,19 @@ function refresh(){
   qs('[data-page="tongquan"] .hint').textContent=size?"Tiến trình dựa trên dữ liệu đã lưu. Chọn Chạy để xem theo nhóm.":"Nhập danh sách để xem tiến trình của từng nhóm.";
   renderPage();
 }
+const toolbox=createTools({openLocalProfile,go,download,copyText,toast,
+  alertUser:msg=>{
+    if(!notifyEnabled)return;
+    playDoneTone(false).catch(()=>{});
+    if("Notification" in window&&Notification.permission==="granted"){
+      ensureNotifySw().then(reg=>reg?.showNotification("Đến giờ kiểm tra",{
+        body:msg,tag:"eri-local-reminder",icon:"./logo/meo-192.png"
+      })).catch(()=>{});
+    }
+  }
+});
 function renderPage(){
+  toolbox.display(currentRoute,activeProfile?records.find(r=>r.name===activeProfile):null,records.length);
   if(where==="tongquan")drawLogs();
   if(where==="acc")drawList();
   if(where==="chay")drawRun();
@@ -511,7 +528,7 @@ on("eSave",async()=>{
 function confirmRemove(message,excluded){
   if(busy||!excluded.size)return;
   deletion=excluded;
-  setTxt("confirmText",message+" Bạn sẽ không thể hoàn tác.");
+  setTxt("confirmText",message+" Dữ liệu tiện ích riêng của hồ sơ cũng sẽ bị xóa. Bạn sẽ không thể hoàn tác.");
   modal("confirmBox","cancelDelete");
 }
 on("delGrp",()=>{
@@ -526,7 +543,9 @@ on("confirmDelete",async()=>{
   busy=true;
   try{
     const size=deletion.size;
-    await saveRows(records.filter(r=>!deletion.has(r.name)));closePanel();
+    const removed=records.filter(r=>deletion.has(r.name));
+    await saveRows(records.filter(r=>!deletion.has(r.name)));
+    toolbox.removeScopes(removed);closePanel();
     const msg="Đã xóa "+num(size)+" tài khoản.";writeLog("STATUS",msg);toast(msg);
   }catch(e){problem(e)}finally{busy=false;deletion=null}
 });

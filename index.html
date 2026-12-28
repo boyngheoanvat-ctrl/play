@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#302653">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="./original.css"><link rel="stylesheet" href="./web.css"><link rel="stylesheet" href="./eri.css"><link rel="stylesheet" href="./anime.css"><link rel="apple-touch-icon" href="./logo/meo-180.png"><meta name="description" content="Eri Nguyễn Tools — Quản lý nhóm tài khoản và theo dõi tiến trình Play Together trên thiết bị của bạn."><meta name="referrer" content="no-referrer"></head>
+<link rel="stylesheet" href="./original.css"><link rel="stylesheet" href="./web.css"><link rel="stylesheet" href="./eri.css"><link rel="stylesheet" href="./anime.css"><link rel="stylesheet" href="./tools.css"><link rel="apple-touch-icon" href="./logo/meo-180.png"><meta name="description" content="Eri Nguyễn Tools — Quản lý nhóm tài khoản và theo dõi tiến trình Play Together trên thiết bị của bạn."><meta name="referrer" content="no-referrer"></head>
 <body>
 
 <div class="app" id="app">
@@ -55,6 +55,8 @@
     <nav class="tabbar" id="sideNav" aria-label="Menu chính">
       <div class="tabstrip" id="mainTabs" role="group" aria-label="Chức năng">
         <button class="nitem on" data-go="tongquan"><i data-ico="gauge" class="ic"></i><span class="ink">Tổng quan</span></button>
+        <button class="nitem" data-go="tu-dong"><i data-ico="clock" class="ic"></i><span class="ink">Tự động</span><span class="ncount hide" id="nJobs"></span></button>
+        <button class="nitem" data-go="tien-ich"><i data-ico="layers" class="ic"></i><span class="ink">Tiện ích</span></button>
         <button class="nitem" data-go="chay"><i data-ico="play" class="ic"></i><span class="ink">Chạy</span><span class="ncount hide" id="nRun">·</span></button>
         <button class="nitem" data-go="farm"><i data-ico="gift" class="ic"></i><span class="ink">Farm nhân sâm</span></button>
         <button class="nitem" data-go="px-xoay" title="Chỉ xem thông tin đã nhập" aria-controls="sourceTabs" aria-expanded="false"><i data-ico="globe" class="ic"></i><span class="ink">Nguồn proxy</span><span class="ncount" id="nProxy">0</span></button>
@@ -100,6 +102,10 @@
           </div>
         </div>
 
+        <div class="toolQuick">
+          <button class="btn line" data-go="tu-dong"><i class="ic" data-ico="clock"></i><span class="ink">Tự động</span><small id="nextJob">8 hoạt động</small></button>
+          <button class="btn line" data-go="tien-ich"><i class="ic" data-ico="layers"></i><span class="ink">Tiện ích</span><small>7 công cụ</small></button>
+        </div>
         <div class="cols wide">
           <div class="panel">
             <div class="phead"><i data-ico="activity" class="ic"></i><h3>Tiến trình</h3><span class="crumb" id="jobHead">Chưa có dữ liệu</span></div>
@@ -129,6 +135,8 @@
           <div class="pbody tight"><div class="console" id="log" role="log" tabindex="0" aria-label="Nhật ký thao tác"></div></div>
         </div>
       </section>
+      <section class="page hide toolkit" data-page="tu-dong" id="autoTools" aria-label="Tự động"></section>
+      <section class="page hide toolkit" data-page="tien-ich" id="extraTools" aria-label="Tiện ích"></section>
       <section class="page hide" data-page="chay">
         <div class="hero">
           <span class="hframe"></span>
