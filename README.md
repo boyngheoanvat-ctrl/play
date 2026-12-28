@@ -2,7 +2,7 @@
 
 ## Eri Nguyễn Tools
 
-[Mở website](https://zgwen-play-together-45bbb9.beadedconch2.chatgpt.site)
+[Mở website](https://eri-play-together-45bbb9.beadedconch2.chatgpt.site)
 
 Web quản lý danh sách và theo dõi nhiệm vụ Play Together trên trình duyệt. Nhiều người có thể truy cập cùng lúc. Mỗi người lưu dữ liệu trong trình duyệt của mình. Hãy xuất tệp trước khi đổi thiết bị hoặc xóa dữ liệu trang.
 
