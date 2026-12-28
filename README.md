@@ -14,6 +14,10 @@ Web quản lý danh sách và theo dõi nhiệm vụ Play Together trên trình 
 
 Ba mục hướng dẫn trên có nút **Sao chép link hướng dẫn**. Liên kết chỉ chứa địa chỉ trang và tên mục.
 
+Mở menu mũi tên **Tự động** hoặc **Tiện ích** để chọn một trong 15 mục. Trong ba lô, chọn nhóm, chữ cái đầu, khoảng tên rồi chọn vật phẩm. Bộ hẹn giờ gợi ý thời gian theo hạt giống. Chọn **Khác · Tự nhập** nếu cần giá trị ngoài danh sách.
+
+Nhạc nền tự phát và lặp lại khi mở web. Nếu trình duyệt chặn âm thanh tự phát, lần tương tác đầu tiên sẽ yêu cầu phát lại. Nhạc và âm báo hẹn giờ hoạt động riêng.
+
 ## Tự động và tiện ích
 
 [Tự động](https://eri-play-together-45bbb9.beadedconch2.chatgpt.site/#tu-dong) có tám mục gồm Nông trại, Câu cá, Thu thập, Đào kho báu, Đào cổ vật, Bọ / côn trùng, Thẻ và Thời tiết.

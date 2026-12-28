@@ -1,5 +1,5 @@
 import {modes,viaKinds,viaLabels,stateOf,stateNames,fold,match,uniqueKey,localProfile,cleanRecord,columns,parseInput,addRecords,fieldValue,filterExport,serialize} from "./records.js";
-import {createTools} from "./tools.js";
+import {createTools} from "./tools.js?v=8";
 import {startStorage,persist} from "./storage.js";
 
 const all=(query,parent=document)=>Array.from(parent.querySelectorAll(query));

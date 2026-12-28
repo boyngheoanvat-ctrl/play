@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="modulepreload" href="./records.js">
+<link rel="modulepreload" href="./storage.js">
+<link rel="modulepreload" href="./menu.js">
+<link rel="modulepreload" href="./tool-model.js">
+<link rel="modulepreload" href="./tools.js?v=8">
+<link rel="modulepreload" href="./web.js?v=8">
 <title>Eri Nguyễn Tools — Play Together</title>
 <link rel="icon" type="image/png" href="./logo/meo-64.png">
 <link rel="preload" as="image" href="./anime.webp" type="image/webp" media="(min-width:761px) and (aspect-ratio > 1/1)">
@@ -12,8 +18,10 @@
 <meta name="theme-color" content="#302653">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="./original.css"><link rel="stylesheet" href="./web.css"><link rel="stylesheet" href="./eri.css"><link rel="stylesheet" href="./anime.css"><link rel="stylesheet" href="./tools.css"><link rel="apple-touch-icon" href="./logo/meo-180.png"><meta name="description" content="Eri Nguyễn Tools — Quản lý nhóm tài khoản và theo dõi tiến trình Play Together trên thiết bị của bạn."><meta name="referrer" content="no-referrer"></head>
+<link rel="stylesheet" href="./original.css"><link rel="stylesheet" href="./web.css"><link rel="stylesheet" href="./eri.css"><link rel="stylesheet" href="./anime.css"><link rel="stylesheet" href="./tools.css?v=8"><link rel="apple-touch-icon" href="./logo/meo-180.png"><meta name="description" content="Eri Nguyễn Tools — Quản lý nhóm tài khoản và theo dõi tiến trình Play Together trên thiết bị của bạn."><meta name="referrer" content="no-referrer"></head>
 <body>
+<audio id="bgMusic" src="./nhac-nen.mp3" autoplay loop playsinline preload="auto"></audio>
+<script src="./music.js" defer></script>
 
 <div class="app" id="app">
   <div class="main">
@@ -102,10 +110,8 @@
           </div>
         </div>
 
-        <div class="toolQuick">
-          <button class="btn line" data-go="tu-dong"><i class="ic" data-ico="clock"></i><span class="ink">Tự động</span><small id="nextJob">8 hoạt động</small></button>
-          <button class="btn line" data-go="tien-ich"><i class="ic" data-ico="layers"></i><span class="ink">Tiện ích</span><small>7 công cụ</small></button>
-        </div>
+        <div id="homeJumps" class="toolQuick" aria-label="Chọn chức năng"></div>
+        <div class="hide" id="nextJob"></div>
         <div class="cols wide">
           <div class="panel">
             <div class="phead"><i data-ico="activity" class="ic"></i><h3>Tiến trình</h3><span class="crumb" id="jobHead">Chưa có dữ liệu</span></div>
@@ -521,7 +527,7 @@ linhnguyen,Linh,123456,Bạn bè,4</pre></details></div>
 
 <div id="toast" role="status"></div>
 
-<script src="./original.js" defer></script><script src="./web.js" type="module"></script><div class="modal hide" id="edit" role="dialog" aria-label="Thông tin tài khoản" aria-modal="true">
+<script src="./original.js" defer></script><script src="./web.js?v=8" type="module"></script><div class="modal hide" id="edit" role="dialog" aria-label="Thông tin tài khoản" aria-modal="true">
   <div class="mhead"><i class="ic" data-ico="user"></i><b id="editTitle">Thông tin tài khoản</b><span class="spacer"></span><button class="iconbtn" id="closeEdit" aria-label="Đóng"><i data-ico="x"></i></button></div>
   <div class="mbody"><div class="grid2">
     <div><label for="eGroup"><span class="ink">Nhóm</span></label><input id="eGroup" list="groupList" maxlength="60"></div>

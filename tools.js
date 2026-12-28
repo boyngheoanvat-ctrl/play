@@ -13,12 +13,57 @@ const H=v=>String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceA
 const n=v=>Number(v).toLocaleString("vi-VN");
 const date=v=>new Date(v).toLocaleString("vi-VN",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
 const el=id=>document.getElementById(id);
-const val=id=>el(id)?.value.trim()||"";
+const val=id=>{
+  const item=el(id);
+  return (item?.value==="__other"&&item.dataset.manual?el(item.dataset.manual)?.value:item?.value)?.trim()||"";
+};
 const input=(id,label,type="text",value="",extra="")=>`<label>${H(label)}<input id="${id}" type="${type}" value="${H(value)}" ${extra}></label>`;
-const number=(id,label,value=1,min=1)=>input(id,label,"number",value,`min="${min}" step="1" inputmode="numeric"`);
 const options=(items,current)=>items.map((v,i)=>`<option value="${i}" ${Number(current)===i?"selected":""}>${H(v)}</option>`).join("");
-const pick=(id,label,items,current=0)=>`<label>${H(label)}<select id="${id}">${options(items,current)}</select></label>`;
-const text=(id,label,hint,max=70)=>input(id,label,"text","",`maxlength="${max}" placeholder="${H(hint)}" autocomplete="off"`);
+const pick=(id,label,items,current=0)=>`<label for="${id}">${H(label)}<select id="${id}">${options(items,current)}</select></label>`;
+const optional=(label,inner,open=false)=>`<details class="tkOptional" ${open?"open":""}><summary>${H(label)}</summary>${inner}</details>`;
+const menuOptions=(items,selected,other=true)=>items.map(([v,text])=>`<option value="${H(v)}" ${String(selected)===String(v)?"selected":""}>${H(text)}</option>`).join("")+(other?'<option value="__other">Khác · Tự nhập</option>':"");
+function dropdown(id,label,pairs,selected,manual="text",extra=""){
+  return `<div class="tkDropdown"><label for="${id}">${H(label)}<select id="${id}" ${manual?'data-manual="'+id+'Other"':""}>${menuOptions(pairs,selected,Boolean(manual))}</select></label>
+    ${manual?`<input hidden id="${id}Other" type="${manual}" aria-label="${H(label)} tùy chỉnh" placeholder="${id==="tkSeconds"?"Nhập số giây":"Tự nhập"}" autocomplete="off" ${extra}>`:""}</div>`;
+}
+const presets=[1,2,3,4,5,6,7,8,9,10,12,15,20,25,30,40,50,60,75,90,100,150,200,250,300,500,750,1000,2000,5000,10000];
+const times=[0,10,15,30,45,60,120,180,300,600,900,1200,1800,2700,3600,7200,10800,14400,21600,28800,43200,86400];
+const duration=v=>!v?"Chỉ đếm":v%3600===0?n(v/3600)+" giờ":v%60===0?n(v/60)+" phút":v<60?n(v)+" giây":clock(v*1000);
+const timeOptions=base=>[...new Set([base,...times])].map(v=>[v,duration(v)+(v===base&&v>0?" · Theo hạt giống":"")]);
+function number(id,label,value=1,min=1){
+  const xy=id==="tkX"||id==="tkY",zone=id==="tkZone";
+  let vals=xy||zone?Array.from({length:101-min},(_,i)=>i+min):presets;
+  if(id==="tkPrice")vals=[...vals,15000,20000,25000,30000,50000,75000,100000,150000,250000,500000,1000000];
+  const pairs=id==="tkSeconds"?timeOptions(0):[...new Set([value,min,...vals])].sort((a,b)=>a-b).map(v=>[v,zone?"Khu "+v:xy?v+"%":n(v)]);
+  return dropdown(id,label,pairs,value,xy?null:"number",`min="${min}" inputmode="numeric" step="1"`);
+}
+function manualOption(id,label,names,selected="",empty=""){
+  const values=[...new Set([...(empty?[""]:[]),...names,...(selected?[selected]:[])])];
+  return dropdown(id,label,values.map(v=>[v,v||empty]),selected||values[0],"text",'maxlength="70"');
+}
+function optionalSearch(id,label,value=""){
+  return optional("Tìm nhanh nếu cần",input(id,label,"search",value,'autocomplete="off"'),Boolean(value));
+}
+const letters=v=>fold(v).charAt(0).toUpperCase();
+const ranges=(rows,size,label)=>Array.from({length:Math.ceil(rows.length/size)},(_,i)=>{
+  const a=i*size,b=Math.min(a+size,rows.length);
+  return n(a+1)+"–"+n(b)+" · "+label(rows[a]).slice(0,18)+" → "+label(rows[b-1]).slice(0,18);
+});
+function rangeView(rows,size,id,label,reset=false){
+  const select=el(id),limits=ranges(rows,size,label);
+  const idx=reset?0:Math.min(Number(select.value)||0,Math.max(0,limits.length-1));
+  select.innerHTML=options(limits,idx);
+  select.closest("label").hidden=limits.length<2;
+  return rows.slice(idx*size,(idx+1)*size);
+}
+function quickMenus(current){
+  return [actions,utilities].map((items,idx)=>{
+    const group=idx?"Tiện ích":"Tự động";
+    return `<label class="tkShortcut"><span class="ink">${group}</span><select aria-label="Chọn mục ${group}" data-shortcut>
+      <option value="">Chọn mục</option>${menuOptions(items.map(k=>[k,title(k)]),current,false)}</select></label>`;
+  }).join("");
+}
+
 const icon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="${menu[k][1]}"/></svg>`;
 const btn=(op,label,i="",cl="")=>`<button type="button" class="tkBtn ${cl}" data-tool="${op}" data-i="${i}">${H(label)}</button>`;
 const hint=t=>`<p class="tkHint">${H(t)}</p>`;
@@ -37,13 +82,23 @@ function data(name){
 }
 const units=["Tiền sao","Đá quý","Điểm"];
 const kinds=["Câu cá","Thu thập","Đào kho báu","Đào cổ vật","Bọ / côn trùng","Khác"];
-const boardNames=["Plaza","Camping","Resort","Khu khác"];
+const boardNames=["Plaza","Camping","Resort"];
+const landmarks=["Bãi biển","Bến tàu","Cửa hàng cần câu","Cửa hàng cuốc / búa","Cửa hàng xẻng","Cửa hàng vợt","Cửa hàng thuyền","Khu cắm trại","Điểm hẹn"];
+const periods=[1,3,7,14,30,60,90,180,365];
 const keyList=Object.keys(menu);
 const clone=o=>JSON.parse(JSON.stringify(o));
 export function createTools({openLocalProfile,go,download,copyText,toast,alertUser}){
   let page="",key="",host,profile="",scope="",recordCount=0,s=fresh(),last=null,memory=false,backup=null;
   let activeRoute="",loadID=0,list=[],shown=[],books=[],shops=[],imgs={},bagItems=[],bagGroups={},currentPin=null;
   const scratch=new Map();
+  el("homeJumps").innerHTML=quickMenus("");
+  document.addEventListener("change",e=>{
+    const sel=e.target;
+    if(!sel.matches("select[data-shortcut]")||!keyList.includes(sel.value))return;
+    const chosen=sel.value;
+    sel.value="";
+    go(tabURL(chosen));
+  });
   const root=()=>el("tkMain");
   const message=msg=>{toast(msg);if(el("tkError"))el("tkError").textContent=msg};
   function read(){
@@ -86,7 +141,7 @@ export function createTools({openLocalProfile,go,download,copyText,toast,alertUs
     const nextProfile=row?(row.nick||row.name):"Chưa chọn hồ sơ";
     if(id!==scope){
       scope=id;load();currentPin=null;albumSelect=["",0,0,0];maxCards=24;
-      bagSearch="";bagGroup=shopIndex=shopItem=0;heldOnly=false;
+      bagSearch="";bagLetter="";bagPage=bagGroup=shopIndex=shopItem=0;heldOnly=false;
     }
     profile=nextProfile;recordCount=total;
     [page,key=""]=route.split("/");
@@ -111,6 +166,7 @@ export function createTools({openLocalProfile,go,download,copyText,toast,alertUs
     host.innerHTML=`<div class="panel tkPanel">
       <div class="tkHead">${top}<div class="tkRow">${backup?btn("undo","Hoàn tác"):""}${btn("profile",profile,"","tkProfile")}</div></div>
       ${memory?hint("Trình duyệt chặn lưu trữ. Các thay đổi chỉ có trong thẻ này."):""}
+      <div class="tkJump">${quickMenus(key)}</div>
       <p id="tkError" role="alert"></p>
       ${key?'<div id="tkMain" aria-live="polite"></div>':`<p class="tkBrief">Web tự nhắc giờ, đếm mục tiêu và cộng vật phẩm khi bạn xác nhận. Bạn thực hiện thao tác trong game. Dữ liệu lưu theo hồ sơ trong trình duyệt này.</p>
         <div id="tkJobs"></div>${grid(page)}${grid(page==="tu-dong"?"tien-ich":"tu-dong")}`}
@@ -170,21 +226,24 @@ export function createTools({openLocalProfile,go,download,copyText,toast,alertUs
   window.addEventListener("storage",e=>{if(e.key===scope&&e.newValue!==last){load();updateJobs();draw()}});
 
   function results(container,total,rows,none="Không có kết quả phù hợp."){
-    el(container).innerHTML=`<p class="tkSummary">${n(total)} kết quả${total>rows.length?" · Hiện "+n(rows.length)+" mục đầu, gõ thêm để lọc":""}</p>${stack(rows,none)}`;
+    el(container).innerHTML=`<p class="tkSummary">${n(total)} kết quả${total>rows.length?" · Hiện "+n(rows.length)+" mục đầu, chọn bộ lọc để thu gọn":""}</p>${stack(rows,none)}`;
   }
   function chooseTarget(){
-    const row=shown[Number(val("tkTarget"))];
+    const row=shown[Number(val("tkTarget"))],base=row?.seconds||0;
     el("tkDetails").textContent=row?.desc||"";
-    el("tkSeconds").value=row?.seconds||0;
+    el("tkSeconds").innerHTML=menuOptions(timeOptions(base),base);
+    el("tkSecondsOther").hidden=true;
     el("tkAdd").disabled=!row;
   }
-  function filterTarget(){
-    const q=fold(val("tkFind"));
-    shown=list.filter(item=>fold(item.label).includes(q));
+  function filterTarget(reset=true){
+    const q=fold(val("tkFind")),category=val("tkClass");
+    const matches=list.filter(item=>(!category||category===item.category)&&(!q||fold(item.label).includes(q)));
+    shown=rangeView(matches,90,"tkRange",t=>t.label,reset);
     el("tkTarget").innerHTML=shown.length?options(shown.map(t=>t.label),0):'<option value="">Không tìm thấy</option>';
-    el("tkMatches").textContent=n(shown.length)+" lựa chọn";
+    el("tkMatches").textContent=n(matches.length)+" lựa chọn";
     chooseTarget();
   }
+
   function jobEditor(raw){
     const weather=key==="weather";
     const toTarget=r=>{
@@ -194,16 +253,25 @@ export function createTools({openLocalProfile,go,download,copyText,toast,alertUs
       if(weather)return {label:r[0],item:"",desc:r[1]};
       return {label:r,item:r,desc:descriptions[key]};
     };
-    list=raw.map(toTarget);
+    list=raw.map(r=>{
+      const item=toTarget(r);
+      if(key==="garden")item.category=item.seconds<=60?"Tối đa 1 phút":item.seconds<=600?"Trên 1 đến 10 phút":item.seconds<=3600?"Trên 10 phút đến 1 giờ":"Trên 1 giờ";
+      if(key==="fishing")item.category=r[4]?"Bóng "+r[4]:"Khác";
+      if(key==="insects")item.category=r[0].includes("vương miện")?"Vương miện":"Thường";
+      return item;
+    });
+    if(key==="fishing"||key==="insects"||key==="treasure")list.sort((a,b)=>a.label.localeCompare(b.label,"vi"));
+    const categoryNames=[...new Set(list.map(t=>t.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"vi",{numeric:true}));
+    const categorySelect=categoryNames.length?dropdown("tkClass",{garden:"Thời gian trồng",fishing:"Cỡ bóng",insects:"Loại"}[key],[["","Tất cả"],...categoryNames.map(t=>[t,t])],"",null):"";
     const name={garden:"Hạt giống",fishing:"Loài cá",collect:"Vật liệu",treasure:"Vật phẩm",excavation:"Cổ vật",insects:"Loài côn trùng",weather:"Kiểu thời tiết"}[key];
     const guide=weather?"Chọn thời tiết bạn thấy trong game để tra hiệu ứng và ghi giờ quan sát.":"Chọn mục tiêu rồi bấm Ghi khi bạn đã nhận vật phẩm trong game. Web sẽ cộng vào ba lô và tính số còn thiếu.";
-    root().innerHTML=`<div id="tkJobs"></div><div class="tkSplit"><div>${sub(name,hint(guide)+text("tkFind","Tìm nhanh","Nhập tên để lọc")+
+    root().innerHTML=`<div id="tkJobs"></div><div class="tkSplit"><div>${sub(name,hint(guide)+categorySelect+pick("tkRange","Khoảng tên",[])+
       pick("tkTarget",name,[])+'<small class="tkSummary" id="tkMatches"></small><p class="tkDesc" id="tkDetails"></p>'+
-      (weather?btn("observe","Ghi thời tiết hiện tại","","accent"):""))}</div>
+      optionalSearch("tkFind","Lọc theo tên")+(weather?btn("observe","Ghi thời tiết hiện tại","","accent"):""))}</div>
       ${sub("Thiết lập tự động",`<div class="tkFields">${number("tkGoal",weather?"Số lần xem":"Mục tiêu",1)}${weather?"":number("tkAmount","Số lượng mỗi lần",1)}
-        ${number("tkSeconds","Hẹn giờ (giây)",0,0)}</div>
+        ${number("tkSeconds","Hẹn giờ",0,0)}</div>
         ${check("tkRepeat","Tự hẹn lại sau mỗi lần ghi đến khi đủ",true)}
-        ${hint("Đặt 0 để chỉ đếm. Giữ web mở với hồ sơ này để nhận nhắc giờ. Bật âm báo ở đầu trang nếu cần.")}
+        ${hint("Chọn thời gian hoặc Chỉ đếm. Giữ web mở với hồ sơ này để nhận nhắc giờ. Bật âm báo ở đầu trang nếu cần.")}
         <button class="tkBtn accent" data-tool="addJob" id="tkAdd">Tạo mục tiêu</button>`)}
       </div>${weather&&s.weather.length?sub("Quan sát gần đây",s.weather.slice(0,6).map(w=>line(w.label,date(w.at))).join("")):""}`;
     filterTarget();updateJobs();
@@ -212,13 +280,18 @@ export function createTools({openLocalProfile,go,download,copyText,toast,alertUs
   const cardModes=["Tất cả","Còn thiếu","Đã có","Trùng","Thẻ vàng"];
   function cardFilter(keep=false){
     const q=fold(val("tkCardFind")),event=Number(val("tkEvent")),set=Number(val("tkSet")),type=Number(val("tkOwned"));
-    albumSelect=[val("tkCardFind"),event,set,type];
+    albumSelect=[val("tkCardFind"),event,set,type,albumSelect[4]];
     const subset=books.filter(c=>(!event||c[3]===events[event])&&(!set||c[2]===bookSets[set])&&fold(c[1]+" "+c[2]).includes(q));
     const t=tally(subset,s.album);
-    const filtered=subset.filter(c=>{
+    let filtered=subset.filter(c=>{
       const copies=s.album[c[0]]||0;
       return [true,!copies,copies>0,copies>1,c[4]][type];
     });
+    const one=el("tkCard"),prior=keep?albumSelect[4]:one.value;
+    const cardID=filtered.some(c=>c[0]===prior)?prior:"";
+    one.innerHTML=menuOptions([["","Tất cả thẻ"],...filtered.map(c=>[c[0],c[1]+" · "+c[2]+" #"+c[3]])],cardID,false);
+    albumSelect[4]=cardID;
+    if(cardID)filtered=filtered.filter(c=>c[0]===cardID);
     if(!keep)maxCards=24;
     el("tkStats").textContent=`Đã có ${n(t.owned)}/${n(subset.length)} · Thiếu ${n(t.missing)} · Dư ${n(t.duplicates)} bản`;
     results("tkBook",filtered.length,filtered.slice(0,maxCards).map(c=>line(c[1]+(c[4]?" ★":""),
@@ -227,35 +300,49 @@ export function createTools({openLocalProfile,go,download,copyText,toast,alertUs
   }
   function cardsView(){
     events=["Tất cả",...new Set(books.map(c=>c[3]))];
-    bookSets=["Tất cả",...new Set(books.map(c=>c[2]))];
+    bookSets=["Tất cả",...new Set(books.filter(c=>!albumSelect[1]||c[3]===events[albumSelect[1]]).map(c=>c[2]))];
     const [q,ev,album,mode]=albumSelect;
-    root().innerHTML=sub("Bộ sưu tập",hint("Nhấn + khi nhận thẻ. Web tự tính số bản dư và những thẻ bạn còn thiếu. Dấu ★ chỉ thẻ vàng.")+
-      `<div class="tkFields">${input("tkCardFind","Tìm thẻ hoặc bộ","search",q)}${pick("tkEvent","Sự kiện",events,ev)}${pick("tkSet","Bộ thẻ",bookSets,album)}${pick("tkOwned","Trạng thái",cardModes,mode)}</div>
+    root().innerHTML=sub("Bộ sưu tập",hint("Chọn sự kiện, bộ thẻ hoặc tên thẻ rồi nhấn + khi nhận thẻ. Web tự tính số bản dư và những thẻ bạn còn thiếu. Dấu ★ chỉ thẻ vàng.")+
+      `<div class="tkFields">${pick("tkEvent","Sự kiện",events,ev)}${pick("tkSet","Bộ thẻ",bookSets,album)}${pick("tkOwned","Trạng thái",cardModes,mode)}</div>
+      ${pick("tkCard","Chọn thẻ",[])}${optionalSearch("tkCardFind","Tên thẻ hoặc bộ",q)}
       <p class="tkDesc" id="tkStats"></p><div id="tkBook"></div>`);
     cardFilter(true);
   }
-  let groups=[],found=[],bagSearch="",bagGroup=0,heldOnly=false;
-  function filterBag(){
+  let groups=[],found=[],bagSearch="",bagGroup=0,heldOnly=false,bagLetter="",bagPage=0;
+  function filterBag(reset=true){
     const q=fold(val("tkItemSearch"));
     bagSearch=val("tkItemSearch");bagGroup=Number(val("tkItemGroup"));heldOnly=el("tkEquip").checked;
     const group=v=>bagGroups[v[2]]||"Khác";
-    const all=bagItems.filter(v=>(!bagGroup||group(v)===groups[bagGroup])&&(!q||fold(v[0]).includes(q)||String(v[1]).includes(q)));
-    found=all.slice(0,60);
-    el("tkItems").innerHTML=found.length?options(found.map(r=>r[0]+" · "+r[1]),0):"<option>Không tìm thấy</option>";
-    el("tkItemCount").textContent=`${n(all.length)} kết quả · ${n(bagItems.length)} vật phẩm. Hiện tối đa 60 kết quả.`;
+    const candidates=bagItems.filter(v=>(!bagGroup||group(v)===groups[bagGroup])&&(!q||v[3].includes(q)||String(v[1]).includes(q)));
+    const firsts=[...new Set(candidates.map(v=>v[4]))].sort((a,b)=>a.localeCompare(b,"vi"));
+    const first=el("tkLetter");
+    if(!firsts.includes(first.value))bagLetter=firsts.includes(bagLetter)?bagLetter:"";
+    else bagLetter=first.value;
+    first.innerHTML=menuOptions([["","Tất cả"],...firsts.map(l=>[l,l])],bagLetter,false);
+    const all=bagLetter?candidates.filter(v=>v[4]===bagLetter):candidates;
+    const pager=el("tkItemPage");
+    if(!reset&&pager.options.length===0)pager.innerHTML=options(ranges(all,80,v=>v[0]),bagPage);
+    found=rangeView(all,80,"tkItemPage",v=>v[0],reset);
+    bagPage=Number(pager.value)||0;
+    const chosen=el("tkItems").value;
+    el("tkItems").innerHTML=found.length?options(found.map(r=>r[0]+" · "+r[1]),reset?0:Math.min(found.length-1,Number(chosen)||0)):"<option>Không tìm thấy</option>";
+    el("tkItemCount").textContent=`${n(all.length)} kết quả · ${n(bagItems.length)} vật phẩm. Chọn nhóm hoặc chữ cái để thu gọn danh sách.`;
     const rows=s.bag.map((r,i)=>[r,i]).filter(([r])=>(!heldOnly||r.equip)&&(!q||fold(r.name).includes(q)));
     el("tkBag").innerHTML=stack(rows.map(([r,i])=>line(r.name,r.group+" · "+n(r.n)+" cái"+(r.equip?" · Đang dùng":""),
       btn("lessItem","−1",i)+btn("moreItem","+1",i)+btn("equip",r.equip?"Cất":"Trang bị",i,"accent")+btn("drop","Bỏ",i))),"Chưa có vật phẩm phù hợp.");
   }
   function inventoryView(){
     groups=["Tất cả",...new Set(Object.values(bagGroups)),"Khác"];
-    root().innerHTML=sub("Danh mục vật phẩm",`<div class="tkFields">${input("tkItemSearch","Tìm theo tên hoặc mã","search",bagSearch)}
-      ${pick("tkItemGroup","Nhóm trong danh mục",groups,bagGroup)}</div>
-      ${pick("tkItems","Vật phẩm",[])}<small id="tkItemCount" class="tkSummary"></small>
-      <div class="tkFields">${text("tkCustom","Hoặc nhập vật phẩm riêng","Để trống để dùng mục đã chọn")}${number("tkQty","Số lượng")}</div>
-      ${btn("addItem","Thêm vào ba lô","","accent")}`)+sub("Ba lô trên máy · "+n(s.bag.length)+" loại",check("tkEquip","Chỉ hiện đồ đã đánh dấu trang bị",heldOnly)+'<div id="tkBag"></div>');
-    filterBag();
+    root().innerHTML=sub("Danh mục vật phẩm",`<div class="tkFields">${pick("tkItemGroup","Nhóm vật phẩm",groups,bagGroup)}
+      ${dropdown("tkLetter","Chữ cái đầu",[],"",null)}</div>
+      ${pick("tkItemPage","Khoảng tên",[])}${pick("tkItems","Vật phẩm",[])}
+      <small id="tkItemCount" class="tkSummary"></small>${optionalSearch("tkItemSearch","Tên hoặc mã",bagSearch)}
+      ${optional("Vật phẩm ngoài danh mục",input("tkCustom","Tên riêng","text","",'maxlength="70"'))}
+      <div class="tkFields">${number("tkQty","Số lượng")}</div>${btn("addItem","Thêm vào ba lô","","accent")}`)+
+      sub("Ba lô trên máy · "+n(s.bag.length)+" loại",check("tkEquip","Chỉ hiện đồ đã đánh dấu trang bị",heldOnly)+'<div id="tkBag"></div>');
+    filterBag(false);
   }
+
   let shopIndex=0,shopItem=0;
   function selectShop(){
     shopIndex=Number(val("tkShop"));shopItem=0;
@@ -270,7 +357,7 @@ export function createTools({openLocalProfile,go,download,copyText,toast,alertUs
   }
   function shopView(){
     const totals=Object.entries(amounts(s.cart)).map(([u,v])=>n(v)+" "+u).join(" · ");
-    root().innerHTML=sub("Dự tính chi phí",hint("Nhập giá hiển thị trong game. Danh sách này chỉ lập dự toán. Sau khi mua trong game, bấm Đã mua để cộng đồ vào ba lô.")+
+    root().innerHTML=sub("Dự tính chi phí",hint("Chọn giá theo game hoặc chọn Khác để nhập giá riêng. Danh sách này chỉ lập dự toán. Sau khi mua trong game, bấm Đã mua để cộng đồ vào ba lô.")+
       `<div class="tkFields">${pick("tkShop","Cửa hàng",shops.map(shop=>shop[0]),shopIndex)}${pick("tkMerch","Công cụ",shops[shopIndex][1],shopItem)}</div><div id="tkPreview"></div>
       <div class="tkFields">${number("tkPrice","Giá mỗi món",0,0)}${pick("tkUnit","Đơn vị",units)}${number("tkBuy","Số lượng")}</div>${btn("cart","Thêm vào dự toán","","accent")}`)+
       sub("Danh sách mua",stack(s.cart.map((r,i)=>line(r.name+" × "+r.n,r.source+" · "+n(r.price*r.n)+" "+r.unit,btn("bought","Đã mua",i,"accent")+btn("uncart","Bỏ",i))),"Danh sách còn trống.")+(totals?`<p class="tkDesc">Tổng · ${H(totals)}</p>`:""));
@@ -283,7 +370,7 @@ export function createTools({openLocalProfile,go,download,copyText,toast,alertUs
     root().innerHTML=sub("Plaza · Bản đồ ghim",hint("Chạm bản đồ để chọn vị trí, đặt tên rồi lưu. Lớp ESP chỉ hiện ghim bạn đánh dấu. Web không đọc vị trí người chơi hay vật phẩm trong game.")+
       `<div class="tkSplit"><div><button type="button" class="tkMap" data-tool="mapPoint" aria-label="Chọn vị trí trên bản đồ Plaza"><img src="./catalog/plaza.png" alt="Bản đồ Plaza" draggable="false">${points}<span id="tkPending" class="tkPin pending" ${currentPin?'style="'+pos(currentPin)+'"':"hidden"}>+</span></button>
         ${check("tkLayer","Hiện ghim đã lưu",true)}</div><div>
-        ${text("tkSpot","Tên điểm","Ví dụ Bãi biển")}${pick("tkType","Hoạt động",kinds)}
+        ${manualOption("tkSpot","Tên điểm",landmarks)}${pick("tkType","Hoạt động",kinds)}
         <div class="tkFields">${number("tkX","Ngang (%)",currentPin?.[0]??50,0)}${number("tkY","Dọc (%)",currentPin?.[1]??50,0)}</div>
         ${btn("pin","Lưu ghim","","accent")}</div></div>`)+
       sub("Ghim của bạn",stack(s.pins.map((p,i)=>line((i+1)+". "+p.label,p.type+" · "+p.xy.join(" / ")+"%"+(p.done?" · Đã đến":""),btn("visitPin",p.done?"Đánh dấu lại":"Đã đến",i)+btn("pinToMap","Thêm vào lộ trình",i)+btn("unpin","Xóa",i))),"Bạn chưa lưu ghim nào."));
@@ -298,8 +385,8 @@ export function createTools({openLocalProfile,go,download,copyText,toast,alertUs
   function routeView(){
     const next=s.places.findIndex(r=>!r.done);
     root().innerHTML=sub("Lộ trình chuyển map",hint("Xếp điểm đến theo thứ tự bạn muốn. Khi bạn xác nhận đã chuyển trong game, web tự chọn điểm tiếp theo.")+
-      `<div class="tkFields">${pick("tkDest","Map",boardNames)}${text("tkOtherMap","Tên map khác","Tùy chọn",40)}${number("tkZone","Khu",1)}</div>
-      ${text("tkMeeting","Điểm hẹn","Ví dụ Cửa hàng cần câu")}
+      `<div class="tkFields">${manualOption("tkDest","Map",boardNames)}${number("tkZone","Khu",1)}</div>
+      ${manualOption("tkMeeting","Điểm hẹn",[...new Set([...s.pins.map(p=>p.label),...landmarks])],"","Không chọn")}
       <div class="tkRow">${btn("route","Thêm điểm đến","","accent")}${btn("enter","Mở bản đồ","esp")}</div>`)+
       sub("Điểm đến · "+s.places.filter(p=>p.done).length+"/"+s.places.length,
         (next>=0?`<p class="tkDesc">Tiếp theo · ${H(placeTitle(s.places[next]))}</p>`:"")+
@@ -317,17 +404,26 @@ export function createTools({openLocalProfile,go,download,copyText,toast,alertUs
   }
   function historyView(){
     root().innerHTML=sub("Nhật ký trên máy",hint("Giữ 1.000 thao tác gần nhất của hồ sơ. Tệp CSV chứa toàn bộ kết quả đã lọc.")+
-      `<div class="tkFields">${pick("tkKind","Chức năng",["Tất cả",...keyList.map(title)])}${input("tkSearchHistory","Tìm hoạt động","search")}</div>
+      `<div class="tkFields">${pick("tkKind","Chức năng",["Tất cả",...keyList.map(title)])}</div>${optionalSearch("tkSearchHistory","Lọc hoạt động")}
       ${btn("csv","Tải CSV","","accent")}<div id="tkHistory"></div>`);
     filterHistory();
   }
   function planView(){
     const p=s.plan;
+    const choices=periods.map(d=>"Gói "+d+" ngày");
+    const until=days=>{
+      const day=new Date();day.setDate(day.getDate()+days-1);
+      return [day.getFullYear(),String(day.getMonth()+1).padStart(2,"0"),String(day.getDate()).padStart(2,"0")].join("-");
+    };
     const status=p?(p.end<=Date.now()?"Đã đến hạn":"Còn "+n(Math.ceil((p.end-Date.now())/86400000))+" ngày"):"";
     root().innerHTML=sub("Gói của tôi",hint("Ghi hạn sử dụng để web tự tính ngày còn lại và nhắc khi đến hạn. Thông tin do bạn nhập, không có giao dịch hay xác thực gói từ VNG.")+
       (p?line(p.name+" · "+status,"Hết hạn "+date(p.end)+" · "+recordCount+"/"+p.limit+" hồ sơ trên máy"+(p.limit<recordCount?" · Vượt hạn mức đã ghi":""),btn("unplan","Bỏ theo dõi")):"")+
-      `<div class="tkFields">${input("tkPlan","Tên gói","text",p?.name||'','maxlength="48"')}${input("tkEnd","Hết ngày","date",p?.day||"")}
+      `<div class="tkFields">${manualOption("tkPlan","Tên gói để ghi nhớ",choices,p?.name||choices[2])}${input("tkEnd","Hết ngày","date",p?.day||until(7))}
       ${number("tkLimit","Hạn mức hồ sơ",p?.limit||Math.max(1,recordCount))}</div>${btn("plan",p?"Cập nhật":"Theo dõi gói","","accent")}`);
+    el("tkPlan").addEventListener("change",()=>{
+      const days=periods[choices.indexOf(val("tkPlan"))];
+      if(days)el("tkEnd").value=until(days);
+    });
   }
   function helpView(){
     root().innerHTML=sub("Bắt đầu",`<ol class="tkHelp"><li>Chọn hồ sơ ở đầu trang. Nếu chưa chọn, dữ liệu nằm trong danh sách chung của trình duyệt và tách riêng với từng hồ sơ.</li>
@@ -348,7 +444,9 @@ export function createTools({openLocalProfile,go,download,copyText,toast,alertUs
       if(!bagItems.length){
         const groups=await data("categories");
         const parts=await Promise.all(Array.from({length:groups.parts},(_,i)=>data("items-"+i)));
-        bagItems=parts.flat();bagGroups=groups.groups;
+        bagItems=parts.flat().map(r=>[...r,fold(r[0]),letters(r[0])]);
+        const order=new Intl.Collator("vi",{numeric:true});
+        bagItems.sort((a,b)=>order.compare(a[0],b[0])||a[1]-b[1]);bagGroups=groups.groups;
       }
       if(loadID===version)inventoryView();
     }else if(key==="shops"){
@@ -458,8 +556,8 @@ export function createTools({openLocalProfile,go,download,copyText,toast,alertUs
       },op==="pinToMap"?"Đã thêm vào Chuyển map & khu.":"Đã cập nhật ghim.");return;
     }
     if(op==="route"){
-      const name=val("tkOtherMap")||boardNames[Number(val("tkDest"))];
-      if(name==="Khu khác")throw Error("Nhập tên map bạn muốn đến.");
+      const name=val("tkDest");
+      if(!name)throw Error("Nhập tên map bạn muốn đến.");
       const p={name,zone:integer(val("tkZone")),desc:val("tkMeeting"),done:false};
       commit(next=>{next.places.push(p);note(next,key,"Thêm điểm · "+placeTitle(p))});return;
     }
@@ -486,16 +584,29 @@ export function createTools({openLocalProfile,go,download,copyText,toast,alertUs
     }
     if(op==="unplan")commit(next=>{note(next,key,"Bỏ theo dõi · "+next.plan.name);next.plan=null});
   }
-  const listeners={tkFind:filterTarget,tkCardFind:()=>cardFilter(),tkItemSearch:filterBag,tkSearchHistory:filterHistory};
+  const listeners={tkFind:()=>filterTarget(),tkCardFind:()=>cardFilter(),tkItemSearch:()=>{bagLetter=el("tkLetter").value="";filterBag()},tkSearchHistory:filterHistory};
   const changes={
-    tkTarget:chooseTarget,tkEvent:()=>{el("tkSet").value="0";cardFilter()},tkSet:()=>cardFilter(),tkOwned:()=>cardFilter(),
-    tkItemGroup:filterBag,tkEquip:filterBag,tkShop:selectShop,tkMerch:previewItem,tkKind:filterHistory,
+    tkClass:()=>filterTarget(),tkRange:()=>filterTarget(false),tkTarget:chooseTarget,
+    tkEvent:()=>{
+      const ev=Number(val("tkEvent"));
+      bookSets=["Tất cả",...new Set(books.filter(c=>!ev||c[3]===events[ev]).map(c=>c[2]))];
+      el("tkSet").innerHTML=options(bookSets,0);el("tkCard").value="";cardFilter();
+    },tkSet:()=>{el("tkCard").value="";cardFilter()},tkOwned:()=>{el("tkCard").value="";cardFilter()},tkCard:()=>cardFilter(),
+    tkItemGroup:()=>{bagLetter=el("tkLetter").value="";filterBag()},tkLetter:()=>{bagLetter=el("tkLetter").value;filterBag()},tkItemPage:()=>filterBag(false),tkEquip:()=>filterBag(false),tkShop:selectShop,tkMerch:previewItem,tkKind:filterHistory,
     tkLayer:()=>host.querySelector(".tkMap").classList.toggle("noPins",!el("tkLayer").checked),
     tkX:()=>positionPin(val("tkX"),val("tkY")),tkY:()=>positionPin(val("tkX"),val("tkY"))
   };
   for(const panel of [el("autoTools"),el("extraTools")]){
     panel.addEventListener("input",e=>{if(el("tkError"))el("tkError").textContent="";listeners[e.target.id]?.()});
-    panel.addEventListener("change",e=>changes[e.target.id]?.());
+    panel.addEventListener("change",e=>{
+      const node=e.target;
+      if(node.dataset.manual){
+        const custom=el(node.dataset.manual);
+        custom.hidden=node.value!=="__other";
+        if(!custom.hidden)custom.focus();
+      }
+      changes[node.id]?.();
+    });
     panel.addEventListener("click",e=>{
       const b=e.target.closest("button[data-tool]");
       if(!b||host!==panel)return;
