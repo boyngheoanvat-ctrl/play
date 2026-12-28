@@ -213,3 +213,40 @@ a.btn{text-decoration:none}
   .hero,.panel,.foot,.notice,.main .topbar,.main .tabbar{background:var(--card)}
 }
 
+/* On-device list selection */
+.profileLine{
+  display:flex;align-items:center;gap:10px;width:100%;min-width:0;cursor:pointer;
+  font:inherit;text-align:left;line-height:1.3;color:var(--foreground);
+  padding:10px 13px;background:var(--pane);border:1px solid var(--border);border-radius:13px;
+}
+.profileLine:is(:hover,:focus-visible){background:var(--brand-soft);border-color:var(--brand-border)}
+.profileLine>svg,.profileLine>.ic{color:var(--brand);flex-shrink:0}
+.profileLine.hasProfile{border-color:var(--brand-border)}
+.profileText{flex:1;min-width:0;display:grid;gap:2px}
+.profileText small{font-size:.78rem;color:var(--muted-foreground)}
+.profileName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1rem}
+.profileAction{font-weight:700;font-size:.9rem;white-space:nowrap}
+#profileDialog{max-width:450px;border-radius:19px}
+#profileDialog .mhead img{border-radius:10px}
+#profileDialog .mhead b{font-size:1.1rem}
+#profileDialog .mbody{padding:18px 20px 20px}
+#profileDialog p{margin:0;line-height:1.5;color:var(--muted-foreground);font-size:.95rem}
+#profileDialog .field{margin-top:17px}
+#profileDialog label{font-size:.92rem;margin-bottom:7px;color:var(--foreground)}
+#profileDialog :is(input,select){font-size:16px;height:45px;border-radius:10px}
+#profileDialog #profilePrivacy{font-size:.835rem;margin-top:7px}
+#profileDialog #profileMemory{color:var(--amber);margin-top:10px}
+#profileDialog #profileError:not(:empty){margin-top:9px;color:var(--red);font-weight:600}
+#profileDialog [aria-invalid="true"]{border-color:var(--red)}
+.profileButtons{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}
+.profileButtons .btn{height:45px}
+#saveProfile{flex:1 1 auto;background:#43328e;border-color:var(--brand-border)}
+#saveProfile:hover{background:#533ea4}
+#guestDialog .jsProfile{margin-top:16px;height:42px}
+#guestDialog #shareMethod{margin-top:9px}
+@media(max-width:390px){
+  .profileLine{gap:6px;padding:9px}
+  .profileAction{font-size:.82rem}
+  #profileDialog .mbody{padding:15px}
+  .profileButtons .btn{padding-inline:9px}
+}

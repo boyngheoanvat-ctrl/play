@@ -1,5 +1,5 @@
 // Only public profile fields are persisted. No remote calls or account checks.
-export const modes={mode3:"Đầy đủ",mode2:"Nhân vật",mode1:"Nhanh",imported:"Nhập"};
+export const modes={mode3:"Đầy đủ",mode2:"Nhân vật",mode1:"Nhanh",imported:"Nhập",local:"Trên máy"};
 export const viaLabels={xoay:"Proxy xoay",rieng:"Proxy riêng",free:"Proxy free",device:"Mạng máy",tor:"Tor",direct:"Trực tiếp"};
 export const viaKinds=["xoay","rieng","free","device","tor"];
 export const columns=[
@@ -49,6 +49,19 @@ export function cleanRecord(obj, overrideGroup="", now=new Date().toISOString())
     samItem:numeric(obj.samItem),ttaVerified:flag(obj.ttaVerified??obj.ttaInfo),ttaFilledAt:iso(obj.ttaFilledAt),
     via:sourceMap.get(fold(text(obj.proxyKind??obj.via)))||"",at:iso(obj.at)||now
   };
+}
+export function localProfile(value,rows=[]){
+  const nick=typeof value==="string"?value.normalize("NFC").trim().replace(/\s+/gu," "):"";
+  if(!nick)throw Error("Hãy nhập tên nhân vật hoặc biệt danh.");
+  if(nick.length>40||!/\p{L}/u.test(nick)||!/^[\p{L}\p{M}\p{N} _.-]+$/u.test(nick)||nick.startsWith("-")){
+    throw Error("Biệt danh cần có chữ cái và tối đa 40 ký tự. Bạn có thể dùng số, khoảng trắng, dấu chấm, gạch ngang và gạch dưới.");
+  }
+  const row=cleanRecord({name:nick.replaceAll(" ","_"),nick,group:"Hồ sơ trên máy",mode:"local"});
+  const key=uniqueKey(row),label=nick.toLowerCase();
+  if(rows.some(r=>uniqueKey(r)===key||r.nick?.normalize("NFC").toLowerCase()===label)){
+    throw Error("Tên này đã có trong danh sách. Hãy chọn trong mục “Hồ sơ đã lưu” hoặc nhập biệt danh khác.");
+  }
+  return row;
 }
 const headings=new Map(columns.flatMap(([key,title])=>[[fold(key),key],[fold(title),key]]));
 for(const key of ["account","username","user"])headings.set(key,"name");

@@ -1,4 +1,4 @@
-import {modes,viaKinds,viaLabels,stateOf,stateNames,fold,match,uniqueKey,cleanRecord,columns,parseInput,addRecords,fieldValue,filterExport,serialize} from "./records.js";
+import {modes,viaKinds,viaLabels,stateOf,stateNames,fold,match,uniqueKey,localProfile,cleanRecord,columns,parseInput,addRecords,fieldValue,filterExport,serialize} from "./records.js";
 import {startStorage,persist} from "./storage.js";
 
 const all=(query,parent=document)=>Array.from(parent.querySelectorAll(query));
@@ -128,6 +128,10 @@ function openMethod(method){
 }
 function showRoute(fallback){
   const key=location.hash.slice(1);
+  if(key==="ho-so"){
+    if(popup!=="profileDialog"){go("tongquan",false);openLocalProfile()}
+    return;
+  }
   if(gameMethods.has(key)){
     if(popup!=="guestDialog")go("tongquan",false);
     openMethod(key);
@@ -166,8 +170,13 @@ function modal(id,first){
 }
 function closePanel(){
   if(!popup)return;
-  if(popup==="guestDialog"&&gameMethods.has(location.hash.slice(1))){
+  if((popup==="guestDialog"&&gameMethods.has(location.hash.slice(1)))||
+     (popup==="profileDialog"&&location.hash==="#ho-so")){
     history.replaceState(null,"","#"+where);
+  }
+  if(popup==="profileDialog"){
+    $("profileNick").value="";
+    $("pickProfile").replaceChildren();
   }
   show(popup,false);show("mask",false);$("app").inert=false;
   popup=null;returnFocus?.focus({preventScroll:true});
@@ -229,7 +238,111 @@ function logText(){return visibleLogs().map(l=>l.time+" ["+l.type+"] "+l.msg).jo
 on("onlyErr",drawLogs,"change");on("autoScroll",drawLogs,"change");
 on("copyLog",()=>copyText(logText()));on("taiLog",()=>download("eri_nguyen_log.txt",logText()));
 on("clearLog",()=>{currentLog=[];drawLogs()});
+// This is a local list selection. Visiting VNG never creates a record or verifies a login.
+let activeProfile=readPref("eriActiveProfile")||"";
+function selectProfile(name){
+  activeProfile=name;
+  return storeMode!=="memory"&&writePref("eriActiveProfile",name);
+}
+function paintProfile(){
+  const row=activeProfile&&records.find(r=>r.name===activeProfile);
+  if(activeProfile&&!row)selectProfile("");
+  for(const card of all(".profileLine")){
+    qs(".profileName",card).textContent=row?(row.nick||row.name):"Chưa chọn";
+    qs(".profileAction",card).textContent=row?"Đổi hồ sơ":records.length?"Chọn hồ sơ":"Thêm hồ sơ";
+    card.classList.toggle("hasProfile",Boolean(row));
+  }
+}
+function profileError(msg=""){
+  setTxt("profileError",msg);
+  $("profileNick").setAttribute("aria-invalid",String(Boolean(msg)&&!val("pickProfile")));
+}
+function updateProfileFields(){
+  const adding=!val("pickProfile");
+  show("newProfileFields",adding);
+  setTxt("profileLabel",adding?"Lưu vào danh sách":"Chọn hồ sơ");
+  profileError();
+}
+function openLocalProfile(){
+  if(popup==="profileDialog")return;
+  if(!storeMode){
+    history.replaceState(null,"","#ho-so");
+    return;
+  }
+  if(busy){toast("Đang lưu dữ liệu, vui lòng thử lại sau.");return}
+  const select=$("pickProfile");
+  const options=document.createDocumentFragment();
+  options.append(new Option("＋ Thêm hồ sơ mới",""));
+  for(const r of records){
+    const label=r.nick&&r.nick!==r.name?r.nick+" · "+r.name:r.name;
+    options.append(new Option(label,r.name));
+  }
+  select.replaceChildren(options);
+  select.value=activeProfile;
+  $("profileNick").value="";
+  show("savedChoices",records.length>0);
+  show("unpick",Boolean(activeProfile));
+  show("profileMemory",storeMode==="memory");
+  updateProfileFields();
+  modal("profileDialog","profileClose");
+  history.replaceState(null,"","#ho-so");
+}
+async function saveProfile(){
+  if(busy||!storeMode||popup!=="profileDialog")return;
+  const picked=val("pickProfile");
+  let row;
+  try{
+    row=picked?records.find(r=>r.name===picked):localProfile(val("profileNick"),records);
+    if(!row)throw Error("Hồ sơ đã thay đổi. Hãy tải lại trang.");
+  }catch(e){
+    profileError(e.message);
+    $(picked?"pickProfile":"profileNick").focus();
+    return;
+  }
+  busy=true;
+  $("saveProfile").disabled=true;
+  try{
+    if(!picked)await saveRows([row,...records]);
+    const remembered=selectProfile(row.name);
+    if(where==="acc"){
+      selected.clear();
+      stateSearch=modeSearch=$("accTim").value=$("grpSel").value="";
+      offsets.accPages=Math.floor(records.indexOf(row)/100);
+      $("accBody").closest(".tblwrap").scrollTop=0;
+    }
+    paintProfile();
+    renderPage();
+    if(popup==="profileDialog")closePanel();
+    if(where==="acc")qs("#accBody .activeMark")?.scrollIntoView({block:"nearest"});
+    const result=picked?"Đã chọn hồ sơ trên máy.":"Đã lưu hồ sơ vào danh sách trên máy.";
+    toast(remembered?result:storeMode==="memory"?"Hồ sơ chỉ dùng trong thẻ này.":"Lựa chọn này chỉ có hiệu lực trong thẻ hiện tại.");
+  }catch(e){
+    if(popup==="profileDialog")profileError(e.message);
+    else problem(e);
+  }finally{
+    busy=false;
+    $("saveProfile").disabled=false;
+  }
+}
+for(const button of all(".jsProfile"))button.addEventListener("click",openLocalProfile);
+// Prepare the original tab for the visitor's return. Leave the external link and its navigation alone.
+for(const link of all("a[data-portal]"))link.addEventListener("click",openLocalProfile);
+on("profileClose",closePanel);
+on("pickProfile",updateProfileFields,"change");
+on("profileNick",()=>profileError(),"input");
+on("profileNick",e=>{
+  if(e.key==="Enter"&&!e.isComposing){e.preventDefault();saveProfile()}
+},"keydown");
+on("saveProfile",saveProfile);
+on("unpick",()=>{
+  if(busy)return;
+  selectProfile("");
+  paintProfile();renderPage();closePanel();
+  toast("Đã bỏ chọn. Hồ sơ vẫn còn trong danh sách.");
+});
+
 function refresh(){
+  paintProfile();
   groupNames=[...new Set(records.map(r=>r.group))].sort((a,b)=>a.localeCompare(b,"vi"));
   for(const id of ["grpSel","runGroup","farmGroup","groupList"]){
     const prior=val(id);
@@ -320,12 +433,13 @@ function drawSource(k){
 for(const k of viaKinds)on("find-"+k,()=>{offsets["pages-"+k]=0;drawSource(k)},"input");
 function paintRow(row,i){
   const kind=stateOf(row),label=stateNames[kind];
+  const active=row.name===activeProfile?" "+badge("Đang chọn","info activeMark"):"";
   let marks=badge(label,({quest:"ok",start:"info",role:"warn",none:""})[kind]);
   if(row.vanTruot)marks+=" "+badge("Đủ quà","ok");
   if(row.coSam)marks+=" "+badge("Có sâm","ok");
   if(row.ttaVerified)marks+=" "+badge("Đã xác thực TTA","ok");
   return '<tr data-idx="'+i+'"><td><input class="cka" type="checkbox" aria-label="Chọn '+esc(row.name)+'" '+(selected.has(row.name)?"checked":"")+'></td>'+
-  '<td>'+esc(modes[row.mode])+'</td><td><button class="text-btn editRow" title="Xem và sửa">'+esc(row.name)+'</button></td><td>'+esc(row.group)+'</td><td>'+esc(row.nick||"—")+'</td><td>'+esc(row.friendCode||"—")+'</td>'+
+  '<td>'+esc(modes[row.mode])+active+'</td><td><button class="text-btn editRow" title="Xem và sửa">'+esc(row.name)+'</button></td><td>'+esc(row.group)+'</td><td>'+esc(row.nick||"—")+'</td><td>'+esc(row.friendCode||"—")+'</td>'+
   '<td>'+esc(row.quests)+'</td><td>'+marks+'</td><td>'+esc(viaLabels[row.via]||"—")+'</td><td>'+when(row.at)+'</td><td><button class="iact cp" title="Copy tài khoản" aria-label="Copy tài khoản">'+icon("copy")+"</button></td></tr>";
 }
 function updateSelection(){
@@ -571,7 +685,7 @@ async function start(){
   showRoute(readPref("ptgTrang")||"tongquan");
   writeLog("STATUS","Eri Nguyễn Tools · Play Together");
   writeLog(storeMode==="memory"?"WARN":"INFO",storeMode==="memory"?"Chỉ lưu trong phiên này.":"Đã mở kho dữ liệu trên thiết bị · "+num(records.length)+" tài khoản.");
-  if(!records.length)writeLog("INFO","Chọn Nhập acc để thêm danh sách.");
+  if(!records.length)writeLog("INFO","Chọn Thêm hồ sơ để lưu biệt danh hoặc Nhập acc để nhập danh sách.");
   $("importBtn").disabled=false;
 }
 start().catch(e=>{show("storeNotice",true);setTxt("storeNotice","Không mở được kho dữ liệu. Vui lòng tải lại trang.");problem(e)});
