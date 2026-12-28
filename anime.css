@@ -66,8 +66,31 @@ option{background:#262049}
 a.btn{text-decoration:none}
 #guestDialog{max-width:530px;border-radius:19px}
 #guestDialog .mbody{padding:18px 20px 20px}
-#guestDialog .mhead b{font-size:1.18rem}
-#guestDialog section+section{margin-top:19px;padding-top:17px;border-top:1px solid var(--border)}
+#guestDialog .mhead img{border-radius:10px}
+#guestDialog .mhead b{font-size:clamp(.96rem,4.3vw,1.12rem);line-height:1.25}
+#guestDialog .mhead{gap:9px}
+#guestDialog .iconbtn{flex-shrink:0}
+#guestDialog .methods{
+  display:grid;grid-template-columns:.8fr 1.12fr 1.25fr;gap:4px;
+  background:rgba(12,8,38,.43);border:1px solid var(--border);border-radius:13px;padding:4px;margin:0 0 17px;
+}
+#guestDialog .methods button{
+  padding:6px 3px;min-height:42px;font:inherit;font-weight:600;font-size:clamp(.8rem,3.4vw,.94rem);
+  line-height:1.2;border-radius:9px;border:1px solid transparent;background:none;cursor:pointer;color:var(--foreground);
+}
+#guestDialog .methods [aria-pressed="true"]{
+  background:linear-gradient(120deg,#463686,#583275);border-color:var(--brand-border);
+}
+#guestDialog .methods button:hover{border-color:var(--brand-border)}
+#guestDialog .portalLink{width:100%;height:43px;margin-top:15px}
+#guestDialog .portalNote{border-left:3px solid #c7a2ff;border-radius:4px 11px 11px 4px;background:var(--brand-soft-light);padding:10px 13px;font-size:.9rem;margin:15px 0 0}
+#guestDialog #goVng{color:#a8ebff;font:inherit;font-weight:600;background:none;border:none;display:block;padding:5px 0 0;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px}
+#guestDialog #guideURL{width:100%;margin-top:8px;font-size:1rem;user-select:all}
+#guestDialog #shareMethod{margin-top:18px;height:41px}
+@media(max-width:390px){
+  #guestDialog .methods{grid-template-columns:.78fr 1fr 1fr}
+  #guestDialog .methods button{padding:5px 4px;text-wrap:balance}
+}
 #guestDialog h3{display:inline-block;font-size:1.08rem;line-height:1.3;margin:0}
 #guestDialog p{font-size:.9375rem;line-height:1.55;color:var(--muted-foreground);margin:8px 0 0}
 #guestDialog p a{color:#9eeaff;text-underline-offset:3px}

@@ -74,7 +74,7 @@
             <div>
               <span class="eyebrow"><i data-ico="gauge"></i><span class="ink">Tổng quan</span></span>
               <h2>Play Together — quản lý acc</h2>
-              <p class="sub">Danh sách và nhiệm vụ chỉ lưu trong trình duyệt này. Đăng nhập Zing ID sẽ mở cổng tài khoản của VNG.</p>
+              <p class="sub">Danh sách chỉ lưu trên trình duyệt này. Khi cổng VNG mở, chọn <strong>ZING ID</strong> dưới “Hoặc đăng nhập bằng”.</p>
             </div>
             <div class="hright">
               <div class="hbrand"><img src="./logo/meo-192.png" alt="Eri Nguyễn Tools"></div>
@@ -129,8 +129,8 @@
           <div class="htop">
             <div>
               <span class="eyebrow"><i data-ico="play"></i><span class="ink">Chạy</span></span>
-              <h2>Tạo acc &amp; cày tân thủ</h2>
-              <p class="sub">Đăng nhập tại cổng VNG hoặc tạo Guest trong ứng dụng. Tiến trình bên dưới lấy từ danh sách bạn đã nhập.</p>
+              <h2>Tài khoản &amp; nhiệm vụ tân thủ</h2>
+              <p class="sub">Trên cổng VNG, chọn <strong>ZING ID</strong> dưới “Hoặc đăng nhập bằng”. Bạn tạo Guest trong ứng dụng game.</p>
             </div>
             <div class="hright">
               <div class="hbrand"><img src="./logo/meo-192.png" alt="Eri Nguyễn Tools"></div>
@@ -376,29 +376,46 @@ linhnguyen,Linh,123456,Bạn bè,4</pre></details></div>
 </div>
 
 <div class="mask hide" id="mask"></div>
-<div class="modal hide" id="guestDialog" role="dialog" aria-modal="true" aria-labelledby="guestTitle" aria-describedby="guestDetail">
+<div class="modal hide" id="guestDialog" role="dialog" aria-modal="true" aria-labelledby="guestTitle">
   <div class="mhead">
-    <i class="ic" data-ico="globe"></i><b id="guestTitle">Guest quốc tế</b>
-    <span class="spacer"></span><button type="button" class="iconbtn" id="guestClose" aria-label="Đóng hướng dẫn Guest"><i data-ico="x"></i></button>
+    <img src="./logo/meo-64.png" alt="" height="32" width="32">
+    <b id="guestTitle">Tài khoản Play Together</b>
+    <span class="spacer"></span>
+    <button type="button" class="iconbtn" id="guestClose" aria-label="Đóng hướng dẫn tài khoản"><i data-ico="x"></i></button>
   </div>
   <div class="mbody">
-    <section>
-      <h3 class="ink">Play Together Global</h3>
-      <p id="guestDetail">Ở khu vực được hỗ trợ, mở game của HAEGIN và chọn <strong>Guest</strong> nếu tùy chọn này xuất hiện. Tài khoản được tạo trong game. Hãy liên kết tài khoản trước khi đổi máy.</p>
+    <div class="methods" role="group" aria-label="Chọn cách đăng nhập hoặc chơi">
+      <button type="button" data-method="zing" aria-pressed="false" aria-controls="help-zing"><span class="ink">Zing ID</span></button>
+      <button type="button" data-method="guest" aria-pressed="true" aria-controls="help-guest"><span class="ink">Guest quốc tế</span></button>
+      <button type="button" data-method="guest-vng" aria-pressed="false" aria-controls="help-guest-vng"><span class="ink">Chơi ngay VNG</span></button>
+    </div>
+    <section id="help-zing" hidden>
+      <h3 class="ink">Đăng nhập Zing ID</h3>
+      <p>Mở cổng Play Together VNG, tìm dòng “Hoặc đăng nhập bằng” rồi chọn <strong>ZING ID</strong>. Hai ô đầu trang dành cho tài khoản Chơi ngay.</p>
+      <a class="btn portalLink" href="https://account.id.zing.vn/login?gameID=ptg" target="_blank" rel="noopener noreferrer"><i data-ico="user" class="ic"></i><span class="ink">Mở cổng đăng nhập VNG ↗</span></a>
+      <p class="portalNote">Bạn đăng nhập tại VNG. Eri Nguyễn Tools không nhận mật khẩu, mã xác minh hoặc dữ liệu nhân vật.</p>
+    </section>
+    <section id="help-guest">
+      <h3 class="ink">Play Together Global · HAEGIN</h3>
+      <p>Ở khu vực hỗ trợ bản Global, mở ứng dụng và chọn <strong>Guest</strong> nếu có trên màn hình đăng nhập. Game sẽ tạo tài khoản trên thiết bị đó.</p>
       <div class="storeChoices">
         <a class="btn line" href="https://apps.apple.com/app/id1402384531" target="_blank" rel="noopener noreferrer" aria-label="Play Together Global trên App Store"><i data-ico="download" class="ic"></i><span class="ink">App Store</span></a>
         <a class="btn line" href="https://play.google.com/store/apps/details?id=com.haegin.playtogether" target="_blank" rel="noopener noreferrer" aria-label="Play Together Global trên Google Play"><i data-ico="download" class="ic"></i><span class="ink">Google Play</span></a>
       </div>
+      <p>Hãy <a href="https://help-playtogether.haegin.kr/hc/vi/articles/360058974033-L%C3%A0m-c%C3%A1ch-n%C3%A0o-%C4%91%E1%BB%83-t%C3%B4i-li%C3%AAn-k%E1%BA%BFt-m%E1%BB%99t-ph%C6%B0%C6%A1ng-th%E1%BB%A9c-%C4%91%C4%83ng-nh%E1%BA%ADp-v%E1%BB%9Bi-tr%C3%B2-ch%C6%A1i" target="_blank" rel="noopener noreferrer">liên kết tài khoản</a> trước khi đổi máy để giữ nhân vật.</p>
+      <p class="portalNote">Tại Việt Nam, <a href="https://notice.haegin.kr/article/8615/Vietnamese?region_channel=5_VN" target="_blank" rel="noopener noreferrer">HAEGIN thông báo</a> dự kiến ngừng đăng ký và đăng nhập Global từ 06:00 ngày 28/12/2026. <button type="button" id="goVng">Xem cách chơi trên bản VNG →</button></p>
     </section>
-    <section>
-      <h3 class="ink">Chơi tại Việt Nam</h3>
-      <p>Theo <a href="https://notice.haegin.kr/article/8615/Vietnamese?region_channel=5_VN" target="_blank" rel="noopener noreferrer">thông báo của HAEGIN</a>, bản Global dự kiến ngừng nhận đăng ký và đăng nhập ở Việt Nam từ 06:00 ngày 28/12/2026.</p>
-      <p>Mở <strong>Play Together VNG</strong>, chọn <strong>Chơi ngay</strong> nếu có và làm theo <a href="https://playtogether.vnggames.com/tin-tuc/tin-tuc/huong-dan-bao-ve-lien-ket-email-cho-tai-khoan-choi-ngay-guest.html" target="_blank" rel="noopener noreferrer">hướng dẫn bảo vệ tài khoản</a>.</p>
+    <section id="help-guest-vng" hidden>
+      <h3 class="ink">Chơi ngay tại Việt Nam</h3>
+      <p>Mở <strong>Play Together VNG</strong>, chọn <strong>Chơi ngay</strong> nếu có ở màn hình đăng nhập. Làm theo <a href="https://playtogether.vnggames.com/tin-tuc/tin-tuc/huong-dan-bao-ve-lien-ket-email-cho-tai-khoan-choi-ngay-guest.html" target="_blank" rel="noopener noreferrer">hướng dẫn liên kết email</a> trong game để bảo vệ tài khoản.</p>
       <div class="storeChoices">
         <a class="btn" href="https://apps.apple.com/vn/app/play-together-vng/id1612175933" target="_blank" rel="noopener noreferrer" aria-label="Play Together VNG trên App Store"><i data-ico="download" class="ic"></i><span class="ink">VNG · iOS</span></a>
         <a class="btn" href="https://play.google.com/store/apps/details?id=com.vng.playtogether&amp;hl=vi" target="_blank" rel="noopener noreferrer" aria-label="Play Together VNG trên Google Play"><i data-ico="download" class="ic"></i><span class="ink">VNG · Android</span></a>
       </div>
+      <p class="portalNote">Đã liên kết email? <a href="https://account.id.zing.vn/login?gameID=ptg" target="_blank" rel="noopener noreferrer">Mở cổng VNG</a> và chọn “Tài khoản chơi ngay (Email)”.</p>
     </section>
+    <button type="button" class="btn ghost block" id="shareMethod"><i class="ic" data-ico="copy"></i><span class="ink">Sao chép link hướng dẫn</span></button>
+    <input id="guideURL" class="hide" type="text" readonly aria-label="Liên kết hướng dẫn" autocomplete="off" spellcheck="false">
   </div>
 </div>
 <div class="modal hide" id="mdXuat" role="dialog" aria-modal="true" aria-label="Xuất file tài khoản">

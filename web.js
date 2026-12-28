@@ -112,7 +112,51 @@ document.addEventListener("click",e=>{
   const btn=e.target.closest("button[data-go]");
   if(btn)go(btn.dataset.go);
 });
-window.addEventListener("popstate",()=>{closePanel();go(location.hash.slice(1)||"tongquan",false)});
+const methodButtons=all("#guestDialog [data-method]");
+const gameMethods=new Set(methodButtons.map(button=>button.dataset.method));
+function openMethod(method){
+  if(!gameMethods.has(method))return;
+  show("guideURL",false);
+  for(const b of methodButtons){
+    const selected=b.dataset.method===method;
+    b.setAttribute("aria-pressed",String(selected));
+    $(b.getAttribute("aria-controls")).hidden=!selected;
+  }
+  if(popup!=="guestDialog")modal("guestDialog","guestClose");
+  qs(".mbody",$("guestDialog")).scrollTop=0;
+  if(location.hash!=="#"+method)history.replaceState(null,"","#"+method);
+}
+function showRoute(fallback){
+  const key=location.hash.slice(1);
+  if(gameMethods.has(key)){
+    if(popup!=="guestDialog")go("tongquan",false);
+    openMethod(key);
+  }else{
+    closePanel();
+    go(key||fallback,false);
+  }
+}
+window.addEventListener("popstate",()=>showRoute("tongquan"));
+for(const btn of methodButtons)btn.addEventListener("click",()=>openMethod(btn.dataset.method));
+for(const btn of all(".jsGuest"))btn.addEventListener("click",()=>openMethod("guest"));
+on("goVng",()=>{
+  openMethod("guest-vng");
+  qs('#guestDialog [data-method="guest-vng"]').focus({preventScroll:true});
+});
+on("shareMethod",()=>{
+  const method=methodButtons.find(b=>b.getAttribute("aria-pressed")==="true").dataset.method;
+  const url=new URL(location.pathname,location.origin);
+  url.hash=method;
+  const field=$("guideURL");
+  field.value=url.href;
+  show("guideURL",true);
+  field.focus({preventScroll:true});
+  field.select();
+  field.scrollIntoView({block:"nearest"});
+  return copyText(url.href);
+});
+on("guideURL",()=>$("guideURL").select());
+
 function modal(id,first){
   if(popup)closePanel();
   popup=id;returnFocus=document.activeElement;
@@ -122,11 +166,13 @@ function modal(id,first){
 }
 function closePanel(){
   if(!popup)return;
+  if(popup==="guestDialog"&&gameMethods.has(location.hash.slice(1))){
+    history.replaceState(null,"","#"+where);
+  }
   show(popup,false);show("mask",false);$("app").inert=false;
   popup=null;returnFocus?.focus({preventScroll:true});
 }
 on("mask",closePanel);
-for(const btn of all(".jsGuest"))btn.addEventListener("click",()=>modal("guestDialog","guestClose"));
 on("guestClose",closePanel);
 for(const b of ["closeEdit","eCancel","xDong","cancelDelete"])on(b,closePanel);
 document.addEventListener("keydown",e=>{
@@ -522,7 +568,7 @@ async function start(){
     setTxt("storeNotice","Trình duyệt đã chặn lưu trữ. Hãy xuất tệp trước khi đóng hoặc tải lại tab này.");
   }
   refresh();
-  go(location.hash.slice(1)||readPref("ptgTrang")||"tongquan",false);
+  showRoute(readPref("ptgTrang")||"tongquan");
   writeLog("STATUS","Eri Nguyễn Tools · Play Together");
   writeLog(storeMode==="memory"?"WARN":"INFO",storeMode==="memory"?"Chỉ lưu trong phiên này.":"Đã mở kho dữ liệu trên thiết bị · "+num(records.length)+" tài khoản.");
   if(!records.length)writeLog("INFO","Chọn Nhập acc để thêm danh sách.");
