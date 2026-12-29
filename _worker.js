@@ -82,7 +82,7 @@ export default {
     const url=new URL(request.url);
     if(!url.pathname.startsWith("/api/tmproxy/"))return env.ASSETS.fetch(request);
     const action=url.pathname.slice("/api/tmproxy/".length);
-    if(!Object.hasOwn(actions,action)||url.search)return send({error:"invalid"},404);
+    if((action!=="status"&&!Object.hasOwn(actions,action))||url.search)return send({error:"invalid"},404);
     if(request.method!=="POST"||request.headers.get("Origin")!==url.origin||
       request.headers.get("X-Eri-Request")!=="1"||
       request.headers.get("Content-Type")!=="application/json")return send({error:"invalid"},403);
@@ -90,11 +90,17 @@ export default {
     let data;
     try{data=await readJSON(request,2048)}catch{return send({error:"invalid"},400)}
     if(!data||typeof data!=="object"||Array.isArray(data))return send({error:"invalid"},400);
-    if(action!=="regions"&&(typeof data.key!=="string"||!data.key||data.key.length>512||/\s/.test(data.key)))return send({error:"invalid"},400);
+    // No API credentials or additional parameters may come from a browser.
+    const fields=action==="rotate"?["region","confirmed"]:[];
+    if(Object.keys(data).some(field=>!fields.includes(field)))return send({error:"invalid"},400);
     if(action==="rotate"&&(data.confirmed!==true||!Number.isSafeInteger(data.region)||data.region<0))return send({error:"invalid"},400);
+    const key=action!=="regions"&&typeof env.TMPROXY_API_KEY==="string"?env.TMPROXY_API_KEY.trim():"";
+    const configured=Boolean(key&&key.length<=512&&!/\s/.test(key));
+    if(action==="status")return send({configured});
+    if(action!=="regions"&&!configured)return send({error:"unavailable"});
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),11000);
     try{
-      return send(await callTMProxy(action,data.key,data.region,controller.signal));
+      return send(await callTMProxy(action,key,data.region,controller.signal));
     }catch{
       return send({error:controller.signal.aborted?"timeout":"service"});
     }finally{clearTimeout(timer)}

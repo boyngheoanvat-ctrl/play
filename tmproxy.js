@@ -1,6 +1,6 @@
-// Never store, log or include a key in a URL. Only send one on the requested action.
-async function callTMProxy(action,key,region,signal){
-  const body=action==="regions"?{}:action==="current"?{key}:{key,region,confirmed:true};
+// The browser only selects an action. Cloudflare handles provider authentication.
+async function callTMProxy(action,region,signal){
+  const body=action==="rotate"?{region,confirmed:true}:{};
   const response=await fetch("/api/tmproxy/"+action,{
     method:"POST",mode:"same-origin",credentials:"omit",referrerPolicy:"strict-origin",
     signal,redirect:"error",cache:"no-store",headers:{"Content-Type":"application/json","X-Eri-Request":"1"},
@@ -12,8 +12,14 @@ async function callTMProxy(action,key,region,signal){
 
 export function initTMProxy(){
   const el=id=>document.getElementById(id);
-  const key=el("tmKey"),region=el("tmRegion"),confirmBox=el("tmConfirm");
-  let active=null,until=0,clock=null;
+  const region=el("tmRegion"),confirmBox=el("tmConfirm");
+  let active=null,until=0,clock=null,ready=false;
+  function availability(value){
+    ready=value===true;
+    el("tmAvailability").dataset.ready=String(ready);
+    el("tmAvailability").textContent=ready?"Đã cấu hình":value===false?"Chưa kích hoạt":value==="loading"?"Đang kiểm tra…":"Chưa kết nối";
+    el("tmNotice").textContent=value===false?"Chủ web chưa kích hoạt tính năng xem và đổi IP. Bạn vẫn có thể tải khu vực và gán nguồn.":"";
+  }
   function status(text="",error=false){
     el("tmStatus").textContent=text;
     el("tmStatus").dataset.error=String(error);
@@ -23,27 +29,20 @@ export function initTMProxy(){
     const busy=Boolean(active);
     el("tmWait").textContent=waiting?"Có thể yêu cầu đổi IP sau "+waiting+" giây.":"";
     if(!waiting){clearInterval(clock);clock=null}
-    key.readOnly=busy;
     region.disabled=busy||!confirmBox.hidden;
-    el("tmGet").disabled=el("tmLocations").disabled=busy||!confirmBox.hidden;
-    el("tmNew").disabled=busy||Boolean(waiting)||!confirmBox.hidden;
-    el("tmApprove").disabled=busy||Boolean(waiting);
+    el("tmLocations").disabled=busy||!confirmBox.hidden;
+    el("tmGet").disabled=!ready||busy||!confirmBox.hidden;
+    el("tmNew").disabled=!ready||busy||Boolean(waiting)||!confirmBox.hidden;
+    el("tmApprove").disabled=!ready||busy||Boolean(waiting);
   }
-  function forget(wipe=true){
+  function leave(){
     active?.abort();active=null;
-    if(wipe)key.value="";
+    availability("loading");
     until=0;
     confirmBox.hidden=true;
     el("tmResult").hidden=true;
     for(const id of ["tmIP","tmHttp","tmSocks"])el(id).textContent="";
     status();buttons();
-  }
-  function valid(){
-    const token=key.value.trim();
-    if(token&&!/\s/.test(token))return true;
-    status("Hãy nhập API key TMProxy, không kèm khoảng trắng.",true);
-    key.focus();
-    return false;
   }
   function showData(result){
     const oldIP=el("tmIP").textContent;
@@ -54,7 +53,7 @@ export function initTMProxy(){
     return Boolean(oldIP&&result.publicIP&&oldIP===result.publicIP);
   }
   async function request(action){
-    if(active||action!=="regions"&&!valid())return;
+    if(active||(!ready&&action!=="regions"&&action!=="status"))return;
     if(action==="rotate"&&(confirmBox.hidden||Date.now()<until))return;
     confirmBox.hidden=true;
     const controller=new AbortController();
@@ -62,10 +61,15 @@ export function initTMProxy(){
     const timer=setTimeout(()=>controller.abort(),15000);
     buttons();
     if(action!=="regions")el("tmResult").hidden=true;
-    status(action==="rotate"?"Đang yêu cầu đổi IP…":"Đang kết nối TMProxy…");
+    status(action==="status"?"":action==="rotate"?"Đang yêu cầu đổi IP…":"Đang kết nối TMProxy…");
     try{
-      const data=await callTMProxy(action,action==="regions"?"":key.value.trim(),Number(region.value),controller.signal);
+      const data=await callTMProxy(action,Number(region.value),controller.signal);
       if(active!==controller)return;
+      if(action==="status"){
+        if(typeof data.configured!=="boolean")throw Error();
+        availability(data.configured);return;
+      }
+      if(data.error==="unavailable"){availability(false);status();return}
       if(data.wait&&action!=="regions"){
         until=Date.now()+data.wait*1000;
         if(!clock)clock=setInterval(buttons,1000);
@@ -74,12 +78,12 @@ export function initTMProxy(){
         const messages={
           limit:"TMProxy giới hạn yêu cầu. Hãy chờ rồi thử lại.",
           denied:"TMProxy từ chối yêu cầu. Kiểm tra quyền truy cập của gói.",
-          rejected:"TMProxy chưa chấp nhận yêu cầu. Hãy kiểm tra key, thời hạn gói và thời gian chờ đổi IP.",
-          empty:"TMProxy chưa trả về địa chỉ. Kiểm tra gói của bạn trên TMProxy.",
+          rejected:"TMProxy chưa chấp nhận yêu cầu. Hãy thử lại sau hoặc liên hệ chủ web.",
+          empty:"TMProxy chưa trả về địa chỉ IP.",
           regions:"Chưa có danh sách khu vực. Bạn vẫn có thể chọn Tự động.",
           timeout:"TMProxy phản hồi quá lâu. Vui lòng kiểm tra IP trước khi thử lại.",
           service:"Chưa nhận được phản hồi hợp lệ từ TMProxy.",
-          invalid:"Kiểm tra key TMProxy và khu vực đã chọn."
+          invalid:"Hãy tải lại trang và chọn lại khu vực."
         };
         status((messages[data.error]||messages.service)+(action==="rotate"&&data.error==="service"?" Hãy kiểm tra IP trước khi thử lại.":""),true);return;
       }
@@ -94,6 +98,9 @@ export function initTMProxy(){
       status(action==="current"?"Đã nhận thông tin proxy từ TMProxy.":same?"TMProxy trả về cùng địa chỉ IP.":"TMProxy đã trả về thông tin sau yêu cầu đổi IP.");
     }catch{
       if(active!==controller)return;
+      if(action==="status"){
+        availability(null);status("Chưa kiểm tra được dịch vụ. Hãy mở lại mục Proxy xoay.",true);return;
+      }
       const note=action==="rotate"?" Hãy xem IP hiện tại trước khi thử đổi lại.":"";
       status((controller.signal.aborted?"TMProxy phản hồi quá lâu.":"Chưa kết nối được dịch vụ TMProxy. Hãy kiểm tra kết nối mạng.")+note,true);
     }finally{
@@ -101,17 +108,19 @@ export function initTMProxy(){
       if(active===controller){active=null;buttons()}
     }
   }
-  key.addEventListener("input",()=>forget(false));
-  el("tmClear").onclick=()=>{forget();key.focus()};
   el("tmLocations").onclick=()=>request("regions");
   el("tmGet").onclick=()=>request("current");
   el("tmNew").onclick=()=>{
-    if(active||Date.now()<until||!valid())return;
-    el("tmConfirmText").textContent="Khu vực · "+region.selectedOptions[0].text+". Kết nối đang dùng proxy này có thể gián đoạn.";
+    if(!ready||active||Date.now()<until)return;
+    el("tmConfirmText").textContent="Khu vực · "+region.selectedOptions[0].text+". Thay đổi này có thể ngắt kết nối của tất cả người đang dùng proxy này.";
     confirmBox.hidden=false;buttons();el("tmCancel").focus();
   };
   el("tmCancel").onclick=()=>{confirmBox.hidden=true;buttons();el("tmNew").focus()};
   el("tmApprove").onclick=()=>request("rotate");
-  window.addEventListener("pagehide",()=>forget());
-  return forget;
+  function enter(){leave();return request("status")}
+  window.addEventListener("pagehide",leave);
+  window.addEventListener("pageshow",event=>{
+    if(event.persisted&&!el("tmPanel").hidden&&!el("sources").classList.contains("hide"))enter();
+  });
+  return {enter,leave};
 }

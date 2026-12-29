@@ -35,11 +35,15 @@ Các tính năng này hoạt động trên dữ liệu người dùng ghi nhận
 
 ### Điều khiển TMProxy
 
-1. Mở [Proxy xoay](https://eri-play-together-45bbb9.pages.dev/#px-xoay). **Tải khu vực** lấy danh mục công khai mà không cần key.
-2. Nhập API key TMProxy của bạn ngay trong mục này. Chọn **Xem IP** để nhận địa chỉ IP và cổng nếu gói có hỗ trợ. Không dán key vào danh sách tài khoản hoặc gửi trong chat.
-3. Chọn khu vực nếu muốn, bấm **Đổi IP** rồi **Xác nhận đổi**. Kiểm tra địa chỉ sau khi nhận kết quả. Nếu kết nối bị gián đoạn, hãy chọn **Xem IP** trước khi gửi yêu cầu mới. Đổi IP có thể làm ngắt kết nối đang sử dụng proxy.
+Mở [Proxy xoay](https://eri-play-together-45bbb9.pages.dev/#px-xoay) rồi chọn **Tải khu vực** để lấy danh mục từ TMProxy. Người dùng không cần nhập khóa. Khi chủ web đã bật dịch vụ, chọn **Xem IP** để xem địa chỉ hiện tại. Để đổi IP, chọn khu vực rồi bấm **Đổi IP** và **Xác nhận đổi**.
 
-Khi xem hoặc đổi IP, trình duyệt chuyển key qua Cloudflare Pages của trang đến [API TMProxy](https://docs.tmproxy.com/tmproxy-apis/). Mã ứng dụng không ghi key vào kho dữ liệu, tệp xuất hoặc nhật ký. Nút **Xóa** và thao tác rời mục Proxy xoay sẽ xóa key khỏi ô nhập. Đổi IP áp dụng cho proxy của gói TMProxy. Mạng của điện thoại và kết nối game vẫn giữ nguyên.
+Mọi người cùng dùng một proxy. Bất cứ ai truy cập trang công khai đều có thể yêu cầu đổi IP khi dịch vụ được kích hoạt. Việc đổi IP có thể ngắt kết nối của người đang dùng proxy đó. IP của điện thoại và kết nối game vẫn giữ nguyên.
+
+#### Thiết lập một lần cho chủ website
+
+Trong Cloudflare, chọn **Workers & Pages → eri-play-together-45bbb9 → Settings → Variables and Secrets** với môi trường **Production**. Chọn **Add**, đặt tên `TMPROXY_API_KEY` và nhập khóa TMProxy riêng cho dịch vụ dùng chung. Chọn **Encrypt** và **Save**, sau đó triển khai lại dự án. Không đưa giá trị khóa vào mã nguồn, tệp cấu hình công khai, trình duyệt người dùng hoặc tin nhắn.
+
+Máy chủ chỉ dùng khóa với [API TMProxy](https://docs.tmproxy.com/tmproxy-apis/) khi có yêu cầu xem hoặc đổi IP. Khi chưa có cấu hình, trang vẫn cho phép tải khu vực và gán nguồn cho hồ sơ.
 
 ### Quản lý nguồn proxy
 
