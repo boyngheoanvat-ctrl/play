@@ -1,0 +1,80 @@
+/* Keep assignment controls and the per-account action visible on narrow screens. */
+#sources .hero {min-height:0;margin-bottom:0}
+#sources .htop {gap:14px;min-width:0}
+#sources .htop .sub {font-size:.93rem;line-height:1.45}
+#sourcePicker,.sourceActions,.sourceModes,#deviceCheck {min-width:0}
+.sourceModes,.sourceActions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sourceModes {
+  padding:4px;gap:4px;border-radius:13px;background:#120e30a0;
+  border:1px solid var(--border);
+}
+.sourceModes button {
+  color:var(--muted-foreground);display:flex;align-items:center;justify-content:center;
+  gap:7px;min-height:38px;border:1px solid transparent;border-radius:9px;
+  font:inherit;font-weight:600;font-size:.92rem;cursor:pointer;background:transparent;
+}
+.sourceModes button:hover {background:var(--brand-soft-light)}
+.sourceModes [aria-pressed="true"] {
+  background:linear-gradient(120deg,#514499,#713c88);border-color:var(--brand-border);color:#fff;
+}
+#sourcePicker .sourceActions {grid-template-columns:minmax(0,1fr) auto;margin-top:10px}
+#sourcePick,#impVia,#viaChoice,#eVia,.sourceActions .btn,#sourceDialog .mfoot .btn {
+  min-width:0;height:44px;border-radius:11px;
+}
+#sourcePick,#impVia,#viaChoice,#eVia {font-size:1rem}
+#sources .sourceActions .btn {padding-inline:13px}
+#sources #assignVia,#sources #sourceAdd,#sourceDialog #saveVia {
+  background:linear-gradient(120deg,#473299,#5b2e88);border-color:var(--brand-border);
+}
+#sources #assignVia:enabled:hover,#sources #sourceAdd:hover,#sourceDialog #saveVia:enabled:hover {
+  background:#6042a8;
+}
+#sourceHint:not(:empty) {margin-top:8px;font-size:.86rem;color:var(--muted-foreground)}
+#deviceCheck {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding-top:11px;border-top:1px solid var(--border);
+}
+#deviceState {color:var(--muted-foreground);font-size:.86rem;line-height:1.4}
+#testDevice {flex-shrink:0;min-height:39px;border-radius:10px;color:#efeaff}
+#sources .tblwrap {max-height:min(60dvh,600px)}
+#sourceList .moveSource {min-height:38px;color:#efeaff}
+#sourceList .empty {white-space:normal;line-height:1.5;padding:18px 12px}
+#sourceList .editRow {max-width:100%;text-align:left;overflow-wrap:anywhere}
+#sourceDialog {max-width:430px;border-radius:18px}
+#viaSummary {margin:0;font-weight:600;overflow-wrap:anywhere;color:var(--foreground)}
+#sourceDialog .mbody {padding:18px}
+#sourceDialog .field {margin-top:15px}
+#viaPreview {margin:10px 0 0;font-size:.9rem;line-height:1.45}
+#sourceDialog .mfoot {gap:10px}
+#sourceDialog .btn {min-height:44px}
+@media(max-width:760px) {
+  #sources .htop {gap:12px}
+  #sources .hero .htop h2 {margin-top:10px}
+  #sources .sourceActions .btn {padding-inline:10px}
+  #sources .toolbar .search {height:44px}
+  #sources table, #sourceList {display:block;width:100%}
+  #sources thead {position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+  #sourceList tr {display:block}
+  #sourceList tr[data-index] {
+    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;
+    align-items:center;padding:10px 13px;border-bottom:1px solid var(--border-soft);
+  }
+  #sourceList td {display:block;min-width:0;border:0;padding:0;white-space:normal;overflow-wrap:anywhere}
+  #sourceList tr[data-index] td {grid-column:1}
+  #sourceList tr[data-index] td:last-child {grid-column:2;grid-row:1/5}
+  #sourceList td:nth-child(n+2) {font-size:.84rem;color:var(--muted-foreground)}
+  #sourceList td:nth-child(2)::before {content:"Nick · "}
+  #sourceList td:nth-child(3)::before {content:"Nhóm · "}
+  #sourceList .moveSource {min-height:44px}
+  #sourceList .editRow {font-size:1rem;white-space:normal}
+}
+@media(max-width:380px) {
+  #sources .sourceActions .btn {padding-inline:9px}
+  #sources .sourceActions .btn .ic,#sourceList .moveSource .ic {display:none}
+  #sources .toolbar {gap:7px}
+  #testDevice {font-size:.8rem;padding-inline:8px}
+}
+@media(max-width:340px) {
+  #sourcePicker .sourceActions {grid-template-columns:minmax(0,1fr)}
+  .sourceModes button {font-size:.85rem}
+}

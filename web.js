@@ -22,8 +22,8 @@ const setHTML=(id,s)=>{$(id).innerHTML=s;veIco($(id))};
 const pages={
  "tu-dong":["Tự động","Hẹn giờ và theo dõi mục tiêu"],"tien-ich":["Tiện ích","Công cụ trên thiết bị này"],
  tongquan:["Tổng quan","Dữ liệu trên thiết bị này"],chay:["Chạy","Tiến trình đã lưu"],farm:["Farm nhân sâm","Thông tin vật phẩm"],
- "px-xoay":["Proxy xoay","Nguồn đã nhập"],"px-rieng":["Proxy riêng","Nguồn đã nhập"],"px-free":["Proxy free","Nguồn đã nhập"],
- "px-device":["Proxy mạng máy","Nguồn đã nhập"],"px-tor":["Mạng Tor","Nguồn đã nhập"],
+ "px-xoay":["Proxy xoay","Quản lý nguồn"],"px-rieng":["Proxy riêng","Quản lý nguồn"],"px-free":["Proxy free","Quản lý nguồn"],
+ "px-device":["Proxy mạng máy","Quản lý nguồn"],"px-tor":["Mạng Tor","Quản lý nguồn"],
  acc:["Tài khoản","Danh sách và nhóm"],nhap:["Nhập acc","Nạp acc có sẵn vào kho"],
  kiemtra:["Kiểm tra máy","Khả năng của trình duyệt"],gioithieu:["Giới thiệu","Tác giả và cách dùng"]
 };
@@ -92,7 +92,8 @@ function go(key,remember=true){
   if(!Object.hasOwn(pages,key))key="tongquan";
   currentRoute=key==="tu-dong"||key==="tien-ich"?route:key;
   where=key;
-  for(const sec of all(".page"))sec.classList.toggle("hide",sec.dataset.page!==key);
+  const section=key.startsWith("px-")?"sources":key;
+  for(const sec of all(".page"))sec.classList.toggle("hide",sec.dataset.page!==section);
   for(const el of all("nav [data-go]")){
     const active=el.dataset.go===key||el.classList.contains("nitem")&&el.dataset.go==="px-xoay"&&key.startsWith("px-");
     el.classList.toggle("on",active);
@@ -183,6 +184,7 @@ function closePanel(){
     $("profileNick").value="";
     $("pickProfile").replaceChildren();
   }
+  if(popup==="sourceDialog")pendingVia=[];
   show(popup,false);show("mask",false);$("app").inert=false;
   popup=null;returnFocus?.focus({preventScroll:true});
 }
@@ -284,6 +286,7 @@ function openLocalProfile(){
   }
   select.replaceChildren(options);
   select.value=activeProfile;
+  $("profileVia").value=where.startsWith("px-")?where.slice(3):"";
   $("profileNick").value="";
   show("savedChoices",records.length>0);
   show("unpick",Boolean(activeProfile));
@@ -307,7 +310,10 @@ async function saveProfile(){
   busy=true;
   $("saveProfile").disabled=true;
   try{
-    if(!picked)await saveRows([row,...records]);
+    if(!picked){
+      row.via=val("profileVia");
+      await saveRows([row,...records]);
+    }
     const remembered=selectProfile(row.name);
     if(where==="acc"){
       selected.clear();
@@ -440,14 +446,187 @@ function drawFarm(){
    6,records.length?"Không có tài khoản phù hợp.":noRecords,drawFarm);
 }
 for(const id of ["farmGroup","farmState"])on(id,()=>{offsets.farmPages=0;drawFarm()},"change");
-function drawSource(k){
-  const query=fold(val("find-"+k));
-  const rows=records.filter(r=>r.via===k&&match(r,query));
-  setTxt("num-"+k,num(rows.length)+" acc");
-  paginate(rows,"pages-"+k,"list-"+k,r=>'<tr><td>'+esc(r.name)+'</td><td>'+esc(r.nick||"—")+'</td><td>'+esc(r.group)+'</td><td>'+when(r.at)+'</td></tr>',
-     4,query?"Không tìm thấy tài khoản.":"Chưa có tài khoản nào mang nhãn "+viaLabels[k]+".",()=>drawSource(k));
+// Source assignments are local to the account list. No proxy keys or network settings.
+const sourceName=k=>pages["px-"+k]?.[0]||viaLabels[k]||"Chưa gán";
+function sourceOptions(id,emptyLabel){
+  $(id).replaceChildren(new Option(emptyLabel,""),
+    ...[...viaKinds,"direct"].map(k=>new Option(sourceName(k),k)));
 }
-for(const k of viaKinds)on("find-"+k,()=>{offsets["pages-"+k]=0;drawSource(k)},"input");
+sourceOptions("eVia","Chưa gán");
+sourceOptions("profileVia","Chưa gán");
+sourceOptions("impVia","Giữ nguồn trong tệp");
+sourceOptions("viaChoice","Gỡ nguồn");
+let byGroup=false,sourceRows=[],pendingVia=[],activeSource="";
+function sourceTargets(){
+  const key=val("sourcePick");
+  return key?records.filter(r=>(byGroup?r.group:r.name)===key):[];
+}
+function sourceHint(){
+  const rows=sourceTargets(),changed=count(rows,r=>r.via!==activeSource);
+  $("assignVia").disabled=!rows.length;
+  setTxt("assignText",rows.length&&!changed?"Đổi nguồn":"Gán nguồn");
+  let note="";
+  if(rows.length){
+    if(byGroup)note=changed?"Sẽ đổi nguồn cho "+num(changed)+" trong "+num(rows.length)+" tài khoản.":"Cả nhóm đã được gán nguồn này.";
+    else note=rows[0].via?"Nguồn hiện tại · "+sourceName(rows[0].via):"Chưa gán nguồn";
+  }
+  setTxt("sourceHint",note);
+}
+function sourceChoices(reset=false){
+  const pick=$("sourcePick"),prior=reset?"":pick.value;
+  $("byAccount").setAttribute("aria-pressed",String(!byGroup));
+  $("byGroup").setAttribute("aria-pressed",String(byGroup));
+  const placeholder=byGroup?"Chọn nhóm":"Chọn tài khoản";
+  pick.setAttribute("aria-label",placeholder);
+  const fragment=document.createDocumentFragment();
+  fragment.append(new Option(placeholder,""));
+  if(byGroup){
+    const sizes=new Map();
+    for(const row of records)sizes.set(row.group,(sizes.get(row.group)||0)+1);
+    for(const group of groupNames)fragment.append(new Option(group+" · "+num(sizes.get(group))+" acc",group));
+  }else{
+    for(const row of records){
+      const name=row.nick&&row.nick!==row.name?row.name+" · "+row.nick:row.name;
+      fragment.append(new Option(name,row.name));
+    }
+  }
+  pick.replaceChildren(fragment);
+  pick.value=prior||(!byGroup&&activeProfile)||"";
+  if(pick.selectedIndex<=0)pick.selectedIndex=pick.length===2?1:0;
+  sourceHint();
+}
+function drawSourceList(){
+  const query=fold(val("sourceSearch"));
+  sourceRows=records.filter(r=>r.via===activeSource&&match(r,query));
+  setTxt("sourceCount",num(sourceRows.length)+" acc");
+  const empty=query?"Không tìm thấy tài khoản.":records.length?"Chọn tài khoản hoặc nhóm ở trên để gán nguồn.":"Thêm hồ sơ hoặc nhập danh sách để bắt đầu.";
+  paginate(sourceRows,"sourcePages","sourceList",(r,i)=>
+    '<tr data-index="'+i+'"><td><button class="text-btn editRow">'+esc(r.name)+'</button></td>'+
+    '<td>'+esc(r.nick||"—")+'</td><td>'+esc(r.group)+'</td><td>'+when(r.at)+'</td>'+
+    '<td><button class="btn ghost sm moveSource" aria-label="Đổi nguồn cho '+esc(r.name)+'">'+icon("tag")+'Đổi nguồn</button></td></tr>',
+    5,empty,drawSourceList);
+}
+function drawSource(k){
+  const switched=activeSource!==k;
+  activeSource=k;
+  if(switched){
+    $("sourceSearch").value="";
+    offsets.sourcePages=0;
+    $("sourceList").closest(".tblwrap").scrollTop=0;
+  }
+  setTxt("sourceTitle",sourceName(k));
+  show("sourcePicker",records.length>0);show("sourceStart",!records.length);
+  show("providerLogos",k==="xoay");show("deviceCheck",k==="device");
+  sourceChoices();
+  drawSourceList();
+}
+for(const id of ["byAccount","byGroup"])on(id,()=>{
+  if((id==="byGroup")===byGroup)return;
+  byGroup=id==="byGroup";sourceChoices(true);
+});
+on("sourcePick",sourceHint,"change");
+on("sourceSearch",()=>{offsets.sourcePages=0;drawSourceList()},"input");
+on("sourceAdd",()=>openLocalProfile());
+on("sourceImport",()=>{
+  if(busy)return;
+  $("impVia").value=activeSource;go("nhap");
+});
+function previewVia(){
+  const k=val("viaChoice"),changed=count(pendingVia,r=>r.via!==k);
+  const enabled=k!=="choose"&&changed>0;
+  $("saveVia").disabled=!enabled;
+  setTxt("saveViaLabel",k?"Lưu thay đổi":"Gỡ nguồn");
+  setTxt("viaPreview",k==="choose"?"Chọn nguồn mới hoặc gỡ nguồn đã gán.":!changed?"Không có thay đổi.":
+    k?"Cập nhật "+num(changed)+" tài khoản trên máy. IP vẫn giữ nguyên.":
+      "Gỡ nguồn khỏi "+num(changed)+" tài khoản. Hồ sơ và dữ liệu vẫn được giữ lại.");
+}
+function editSource(rows,target,group){
+  if(busy||!rows.length)return;
+  pendingVia=rows;
+  const current=rows[0].via,same=rows.every(r=>r.via===current);
+  const choice=$("viaChoice");
+  sourceOptions("viaChoice","Gỡ nguồn");
+  if(!same)choice.prepend(new Option("Chọn nguồn…","choose"));
+  choice.value=target??(same?current:"choose");
+  const label=group?"Nhóm “"+group+"” · "+num(rows.length)+" tài khoản":rows.length===1?rows[0].name:num(rows.length)+" tài khoản đã chọn";
+  setTxt("viaTitle",target?"Gán nguồn cho nhóm":"Đổi nguồn proxy");
+  setTxt("viaSummary",label+" · "+(same?sourceName(current):"Nhiều nguồn"));
+  previewVia();
+  modal("sourceDialog","viaChoice");
+}
+async function applySource(rows,k){
+  if(busy||!storeMode||!rows.length||(k!==""&&!Object.hasOwn(viaLabels,k)))return;
+  const changes=new Set(rows.filter(r=>r.via!==k));
+  if(!changes.size)return;
+  busy=true;
+  $("assignVia").disabled=$("saveVia").disabled=true;
+  try{
+    const next=records.map(r=>changes.has(r)?{...r,via:k}:r);
+    const inPanel=where.startsWith("px-");
+    if(inPanel&&activeSource===k){
+      $("sourceSearch").value="";offsets.sourcePages=0;
+    }
+    await saveRows(next);
+    if(popup==="sourceDialog"){
+      closePanel();
+      if(where.startsWith("px-"))$("sourcePick").focus({preventScroll:true});
+    }
+    if(where==="acc"){selected.clear();drawList()}
+    const msg=k?"Đã gán "+sourceName(k)+" cho "+num(changes.size)+" tài khoản.":"Đã gỡ nguồn khỏi "+num(changes.size)+" tài khoản.";
+    writeLog("SUCCESS",msg);toast(msg);
+  }catch(e){
+    if(popup==="sourceDialog")setTxt("viaPreview",e.message);
+    problem(e);
+  }finally{
+    busy=false;
+    if(where.startsWith("px-"))sourceHint();
+    if(popup==="sourceDialog")$("saveVia").disabled=false;
+  }
+}
+on("assignVia",()=>{
+  const rows=sourceTargets();
+  if(!rows.length||busy)return;
+  const same=rows.every(r=>r.via===activeSource);
+  if(same||byGroup)editSource(rows,same?undefined:activeSource,byGroup?val("sourcePick"):"");
+  else applySource(rows,activeSource);
+});
+on("sourceList",e=>{
+  const tr=e.target.closest("tr[data-index]");
+  if(!tr||busy)return;
+  const row=sourceRows[Number(tr.dataset.index)];
+  if(e.target.closest(".moveSource"))editSource([row]);
+  if(e.target.closest(".editRow"))editRow(row);
+});
+on("bulkVia",()=>editSource(filtered.filter(r=>selected.has(r.name))));
+on("viaChoice",previewVia,"change");
+on("saveVia",()=>applySource(pendingVia,val("viaChoice")));
+on("cancelVia",closePanel);
+on("closeVia",closePanel);
+
+// Only time a fresh request to this website, never to an entered address.
+function deviceStatus(){
+  setTxt("deviceState",navigator.onLine?"Máy đang có mạng":"Máy đang ngoại tuyến");
+}
+window.addEventListener("online",deviceStatus);
+window.addEventListener("offline",deviceStatus);
+deviceStatus();
+on("testDevice",async()=>{
+  $("testDevice").disabled=true;
+  setTxt("deviceState","Đang kết nối đến web…");
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+  try{
+    const start=performance.now();
+    const res=await fetch("./manifest.webmanifest",{cache:"no-store",credentials:"omit",signal:controller.signal});
+    if(!res.ok||!(await res.json()).short_name)throw Error();
+    const elapsed=Math.round(performance.now()-start);
+    setTxt("deviceState","Đã kết nối web · "+num(elapsed)+" ms");
+  }catch{
+    setTxt("deviceState",navigator.onLine?"Không kết nối được web":"Máy đang ngoại tuyến");
+  }finally{
+    clearTimeout(timer);$("testDevice").disabled=false;
+  }
+});
+
 function paintRow(row,i){
   const kind=stateOf(row),label=stateNames[kind];
   const active=row.name===activeProfile?" "+badge("Đang chọn","info activeMark"):"";
@@ -463,7 +642,7 @@ function updateSelection(){
   $("ckAll").checked=filtered.length>0&&selected.size===filtered.length;
   $("ckAll").indeterminate=selected.size>0&&selected.size<filtered.length;
   $("ckAll").disabled=$("copyBtn").disabled=filtered.length===0;
-  $("delSel").disabled=!selected.size;
+  $("bulkVia").disabled=$("delSel").disabled=!selected.size;
   $("delGrp").disabled=!val("grpSel");
   $("delAllAcc").disabled=!records.length;
   setTxt("accCount",num(filtered.length)+" acc"+(selected.size?" · Đã chọn "+num(selected.size):""));
@@ -494,7 +673,7 @@ on("accBody",e=>{
     updateSelection();
   }
 });
-const inputKeys={eGroup:"group",eNick:"nick",eFriend:"friendCode",eRole:"roleId",eQuest:"quests",eStart:"khoiDau",eGems:"daQuy",eGold:"vang",eBoard:"vanTruot",eSam:"coSam"};
+const inputKeys={eGroup:"group",eVia:"via",eNick:"nick",eFriend:"friendCode",eRole:"roleId",eQuest:"quests",eStart:"khoiDau",eGems:"daQuy",eGold:"vang",eBoard:"vanTruot",eSam:"coSam"};
 function editRow(row){
   editing=row;
   setTxt("editTitle",row.name);
@@ -564,11 +743,11 @@ on("again",()=>{clearReceipt();$("impText").focus()});
 on("afterImport",()=>go("acc"));
 on("importBtn",async()=>{
   if(busy)return;
-  const file=$("impFile").files[0],group=val("impGroup").trim();
+  const file=$("impFile").files[0],group=val("impGroup").trim(),via=val("impVia");
   if(!file&&!val("impText").trim()){toast("Chọn tệp hoặc dán danh sách trước.");$("impText").focus();return}
   busy=true;stopImport=false;
   clearReceipt();show("stopImp",true);
-  for(const id of ["impText","impFile","impGroup","importBtn"])$(id).disabled=true;
+  for(const id of ["impText","impFile","impGroup","impVia","importBtn"])$(id).disabled=true;
   show("jobChip",true);setTxt("jobChipTxt","Đang nhập");setTxt("impStatus","Đang đọc dữ liệu…");
   try{
     await gap();
@@ -577,6 +756,7 @@ on("importBtn",async()=>{
     let bad=0,duplicate=0;
     for(let i=0;i<input.length&&!stopImport;i+=500){
       const batch=addRecords(input.slice(i,i+500),records,group,seen);
+      if(via)for(const r of batch.records)r.via=via;
       added.push(...batch.records);duplicate+=batch.duplicate;bad+=batch.bad;
       setTxt("impStatus","Đã đọc "+num(Math.min(input.length,i+500))+"/"+num(input.length)+" dòng…");
       await gap();
@@ -587,7 +767,7 @@ on("importBtn",async()=>{
     if(!added.length&&!duplicate)throw Error("Không có dòng hợp lệ. Hãy kiểm tra tên tài khoản và định dạng tệp.");
     selected.clear();offsets.accPages=0;stateSearch=modeSearch="";$("accTim").value="";$("grpSel").value=groupNames.includes(group)?group:"";
     if(where==="acc")drawList();
-    resetFile();$("impText").value="";
+    resetFile();$("impText").value="";$("impVia").value="";
     const text="Đã nhập "+num(added.length)+" acc. Bỏ qua "+num(duplicate)+" tên trùng và "+num(bad)+" dòng lỗi.";
     setTxt("impStatus",text);show("importActions",true);
     writeLog(bad?"WARN":"SUCCESS",text);
@@ -598,7 +778,7 @@ on("importBtn",async()=>{
   }catch(e){setTxt("impStatus",e.message);problem(e)}
   finally{
     busy=false;show("jobChip",false);show("stopImp",false);
-    for(const id of ["impText","impFile","impGroup","importBtn"])$(id).disabled=false;
+    for(const id of ["impText","impFile","impGroup","impVia","importBtn"])$(id).disabled=false;
   }
 });
 on("jobChip",()=>go("nhap"));

@@ -8,7 +8,7 @@
 <link rel="modulepreload" href="./menu.js">
 <link rel="modulepreload" href="./tool-model.js">
 <link rel="modulepreload" href="./tools.js?v=8">
-<link rel="modulepreload" href="./web.js?v=8">
+<link rel="modulepreload" href="./web.js?v=9">
 <title>Eri Nguyễn Tools — Play Together</title>
 <link rel="icon" type="image/png" href="./logo/meo-64.png">
 <link rel="preload" as="image" href="./anime.webp" type="image/webp" media="(min-width:761px) and (aspect-ratio > 1/1)">
@@ -18,7 +18,7 @@
 <meta name="theme-color" content="#302653">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="./original.css"><link rel="stylesheet" href="./web.css"><link rel="stylesheet" href="./eri.css"><link rel="stylesheet" href="./anime.css"><link rel="stylesheet" href="./tools.css?v=8"><link rel="apple-touch-icon" href="./logo/meo-180.png"><meta name="description" content="Eri Nguyễn Tools — Quản lý nhóm tài khoản và theo dõi tiến trình Play Together trên thiết bị của bạn."><meta name="referrer" content="no-referrer"></head>
+<link rel="stylesheet" href="./original.css"><link rel="stylesheet" href="./web.css"><link rel="stylesheet" href="./eri.css"><link rel="stylesheet" href="./anime.css"><link rel="stylesheet" href="./tools.css?v=8"><link rel="stylesheet" href="./sources.css?v=9"><link rel="apple-touch-icon" href="./logo/meo-180.png"><meta name="description" content="Eri Nguyễn Tools — Quản lý nhóm tài khoản và theo dõi tiến trình Play Together trên thiết bị của bạn."><meta name="referrer" content="no-referrer"></head>
 <body>
 <audio id="bgMusic" src="./nhac-nen.mp3" autoplay loop playsinline preload="auto"></audio>
 <script src="./music.js" defer></script>
@@ -67,13 +67,13 @@
         <button class="nitem" data-go="tien-ich"><i data-ico="layers" class="ic"></i><span class="ink">Tiện ích</span></button>
         <button class="nitem" data-go="chay"><i data-ico="play" class="ic"></i><span class="ink">Chạy</span><span class="ncount hide" id="nRun">·</span></button>
         <button class="nitem" data-go="farm"><i data-ico="gift" class="ic"></i><span class="ink">Farm nhân sâm</span></button>
-        <button class="nitem" data-go="px-xoay" title="Chỉ xem thông tin đã nhập" aria-controls="sourceTabs" aria-expanded="false"><i data-ico="globe" class="ic"></i><span class="ink">Nguồn proxy</span><span class="ncount" id="nProxy">0</span></button>
+        <button class="nitem" data-go="px-xoay" title="Gán hoặc đổi nguồn cho tài khoản" aria-controls="sourceTabs" aria-expanded="false"><i data-ico="globe" class="ic"></i><span class="ink">Nguồn proxy</span><span class="ncount" id="nProxy">0</span></button>
         <button class="nitem" data-go="acc"><i data-ico="users" class="ic"></i><span class="ink">Danh sách</span><span class="ncount" id="nAcc">0</span></button>
         <button class="nitem" data-go="nhap"><i data-ico="import" class="ic"></i><span class="ink">Nhập acc có sẵn</span></button>
         <button class="nitem" data-go="kiemtra"><i data-ico="activity" class="ic"></i><span class="ink">Kiểm tra máy</span></button>
         <button class="nitem" data-go="gioithieu"><i data-ico="info" class="ic"></i><span class="ink">Giới thiệu</span></button>
       </div>
-      <div class="tabstrip subnav" id="sourceTabs" role="group" aria-label="Loại nguồn" hidden><button class="child on" data-go="px-xoay" title="Chỉ xem thông tin đã nhập"><span class="ink">Proxy xoay</span></button><button class="child" data-go="px-rieng" title="Chỉ xem thông tin đã nhập"><span class="ink">Proxy riêng</span></button><button class="child" data-go="px-free" title="Chỉ xem thông tin đã nhập"><span class="ink">Proxy free</span></button><button class="child" data-go="px-device" title="Chỉ xem thông tin đã nhập"><span class="ink">Proxy mạng máy</span></button><button class="child" data-go="px-tor" title="Chỉ xem thông tin đã nhập"><span class="ink">Mạng Tor</span></button></div>
+      <div class="tabstrip subnav" id="sourceTabs" role="group" aria-label="Loại nguồn" hidden><button class="child on" data-go="px-xoay" title="Gán hoặc đổi nguồn cho tài khoản"><span class="ink">Proxy xoay</span></button><button class="child" data-go="px-rieng" title="Gán hoặc đổi nguồn cho tài khoản"><span class="ink">Proxy riêng</span></button><button class="child" data-go="px-free" title="Gán hoặc đổi nguồn cho tài khoản"><span class="ink">Proxy free</span></button><button class="child" data-go="px-device" title="Gán hoặc đổi nguồn cho tài khoản"><span class="ink">Proxy mạng máy</span></button><button class="child" data-go="px-tor" title="Gán hoặc đổi nguồn cho tài khoản"><span class="ink">Mạng Tor</span></button></div>
     </nav>
 
     <div class="content" id="content" role="main" aria-labelledby="pgTitle">
@@ -124,7 +124,7 @@
 
           <div class="panel">
             <div class="phead"><i data-ico="globe" class="ic"></i><h3>Nguồn proxy</h3><span class="crumb">Theo dữ liệu tài khoản</span></div>
-            <div class="pbody"><div class="recap"><div class="r"><span>Proxy xoay</span><b><span id="cntRot">0</span></b></div><div class="r"><span>Proxy riêng</span><b><span id="cntPri">0</span></b></div><div class="r"><span>Proxy free</span><b><span id="pxLive">0</span></b></div><div class="r"><span>Mạng máy · Tor</span><b><span id="pxDevice">0</span> · <span id="pxTor">0</span></b></div></div><div class="btns"><button type="button" class="btn ghost sm" data-go="px-xoay"><i data-ico="globe" class="ic"></i><span class="ink">Nguồn đã nhập</span></button><button type="button" class="btn line sm" data-go="px-free"><i data-ico="download" class="ic"></i><span class="ink">Proxy free</span></button></div></div>
+            <div class="pbody"><div class="recap"><div class="r"><span>Proxy xoay</span><b><span id="cntRot">0</span></b></div><div class="r"><span>Proxy riêng</span><b><span id="cntPri">0</span></b></div><div class="r"><span>Proxy free</span><b><span id="pxLive">0</span></b></div><div class="r"><span>Mạng máy · Tor</span><b><span id="pxDevice">0</span> · <span id="pxTor">0</span></b></div></div><div class="btns"><button type="button" class="btn ghost sm" data-go="px-xoay"><i data-ico="globe" class="ic"></i><span class="ink">Quản lý nguồn</span></button><button type="button" class="btn line sm" data-go="px-free"><i data-ico="download" class="ic"></i><span class="ink">Proxy free</span></button></div></div>
           </div>
         </div>
 
@@ -175,80 +175,52 @@
                     <button data-m="mode2" aria-pressed="false" class=""><span class="ov"></span><div><b>Nhân vật + khởi đầu</b><i>Tạo nhân vật và bắt đầu chuỗi nhiệm vụ</i></div></button>
                     <button data-m="mode1" aria-pressed="false" class=""><span class="ov"></span><div><b>Nhanh</b><i>Tạo nhân vật</i></div></button>
                   </div></div></div></div><div class="stack"><div class="panel"><div class="phead"><i data-ico="check" class="ic"></i><h3>Tiến trình</h3></div><div class="pbody"><div class="recap"><div class="r"><span>Tổng acc</span><b><span id="runTotal">0</span></b></div><div class="r"><span>Đã tạo nhân vật</span><b><span id="runRole">0</span></b></div><div class="r"><span>Đã cày tân thủ</span><b><span id="runDone">0</span></b></div><div class="r"><span>Đã xác thực TTA</span><b><span id="runTTA">0</span></b></div></div><div class="btns"><button type="button" class="btn block" id="showRun"><i data-ico="users" class="ic"></i><span class="ink">Xem danh sách</span></button></div></div></div><div class="panel"><div class="phead"><i data-ico="gift" class="ic"></i><h3>Quà 4 nhiệm vụ tân thủ</h3></div><div class="pbody"><div class="recap"><div class="r"><span>Ván trượt</span><b><span id="runSkate">0</span></b></div><div class="r"><span>Đá quý</span><b><span id="runGems">0</span></b></div><div class="r"><span>Vàng</span><b><span id="runGold">0</span></b></div><div class="r"><span>Có sâm</span><b><span id="runSam">0</span></b></div></div></div></div><div class="notice"><i data-ico="lock" class="ic"></i><div><h4>Chỉ xem tiến trình</h4><p>Bạn tự thực hiện nhiệm vụ trong game. Trang này không nhận thông tin đăng nhập hay đồng bộ nhân vật từ VNG.</p></div></div></div></div></section>
-      <section class="page hide" data-page="px-xoay">
+      <section class="page hide" data-page="sources" id="sources" aria-labelledby="sourceTitle">
         <div class="hero">
-          <span class="hframe"></span>
           <div class="htop">
             <div>
-              <span class="eyebrow"><i data-ico="rotate"></i><span class="ink">Proxy xoay</span></span>
-              <h2>Kho key proxy xoay</h2>
-              <p class="sub">Chỉ xem tài khoản có nhãn proxy xoay. Bản web không nhận key, kết nối dịch vụ hay xoay IP.</p>
+              <span class="eyebrow"><i data-ico="globe"></i><span class="ink">Nguồn proxy</span></span>
+              <h2 id="sourceTitle"></h2>
+              <p class="sub">Gán nguồn cho hồ sơ trên máy. IP và cài đặt mạng vẫn giữ nguyên.</p>
             </div>
-            <div class="hright">
-              <div class="hbrand"><img src="./logo/meo-192.png" alt="Eri Nguyễn Tools"></div>
-              <span class="badge plain"><i data-ico="lock" class="ic"></i>Chỉ xem</span></div>
-          </div>
-          </div>
-
-        <div class="panel"><div class="toolbar"><i data-ico="users" class="ic"></i><strong>Tài khoản theo nguồn</strong><span class="crumb" id="num-xoay"></span><span class="spacer"></span><div class="search"><i data-ico="search"></i><input type="search" placeholder="Tìm acc, nick, nhóm…" aria-label="Tìm tài khoản" id="find-xoay"></div></div><div class="swipeHint">Vuốt ngang để xem thêm cột</div><div class="tblwrap" tabindex="0"><table><thead><tr><th><span class="ink">Tài khoản</span></th><th><span class="ink">Nick</span></th><th><span class="ink">Nhóm</span></th><th><span class="ink">Thời gian</span></th></tr></thead><tbody id="list-xoay"></tbody></table></div><div class="paging" id="pages-xoay"></div></div><details class="panel"><summary class="phead"><i data-ico="store" class="ic"></i><span class="ink">Biểu trưng nhà cung cấp</span></summary><div class="pbody nhas"><div class="nha"><div class="lg"><img loading="lazy" src="./logo/ckey.png" alt="ckey"></div></div><div class="nha"><div class="lg"><img loading="lazy" src="./logo/geonode.svg" alt="geonode"></div></div><div class="nha"><div class="lg"><img loading="lazy" src="./logo/hdfuturetech.jpg" alt="hdfuturetech"></div></div><div class="nha"><div class="lg"><img loading="lazy" src="./logo/homeproxy.svg" alt="homeproxy"></div></div><div class="nha"><div class="lg"><img loading="lazy" src="./logo/iproyal.png" alt="iproyal"></div></div><div class="nha"><div class="lg"><img loading="lazy" src="./logo/nrproxy.png" alt="nrproxy"></div></div><div class="nha"><div class="lg"><img loading="lazy" src="./logo/proxyfarm.jpg" alt="proxyfarm"></div></div><div class="nha"><div class="lg"><img loading="lazy" src="./logo/proxysocks5.png" alt="proxysocks5"></div></div><div class="nha"><div class="lg"><img loading="lazy" src="./logo/proxyvn.png" alt="proxyvn"></div></div><div class="nha"><div class="lg"><img loading="lazy" src="./logo/shopmmovn.png" alt="shopmmovn"></div></div><div class="nha"><div class="lg"><img loading="lazy" src="./logo/tmproxy.png" alt="tmproxy"></div></div><div class="nha"><div class="lg"><img loading="lazy" src="./logo/topproxy.png" alt="topproxy"></div></div><div class="nha"><div class="lg"><img loading="lazy" src="./logo/tuychinh.svg" alt="tuychinh"></div></div><div class="nha"><div class="lg"><img loading="lazy" src="./logo/vpsttt.png" alt="vpsttt"></div></div><div class="nha"><div class="lg"><img loading="lazy" src="./logo/webshare.png" alt="webshare"></div></div><div class="nha"><div class="lg"><img loading="lazy" src="./logo/zingproxy.png" alt="zingproxy"></div></div></div></details></section>
-      <section class="page hide" data-page="px-rieng">
-        <div class="hero">
-          <span class="hframe"></span>
-          <div class="htop">
-            <div>
-              <span class="eyebrow"><i data-ico="lock"></i><span class="ink">Proxy riêng</span></span>
-              <h2>Proxy riêng của bạn</h2>
-              <p class="sub">Chỉ xem tài khoản có nhãn proxy riêng. Bản web không lưu địa chỉ hoặc kiểm tra proxy.</p>
+            <div class="hright"><div class="hbrand"><img src="./logo/meo-192.png" alt=""></div></div>
+            <div id="sourcePicker" class="hide">
+              <div class="sourceModes" role="group" aria-label="Gán theo">
+                <button type="button" id="byAccount" aria-pressed="true"><i data-ico="user"></i>Tài khoản</button>
+                <button type="button" id="byGroup" aria-pressed="false"><i data-ico="users"></i>Cả nhóm</button>
+              </div>
+              <div class="sourceActions">
+                <select id="sourcePick" aria-label="Chọn tài khoản"></select>
+                <button class="btn" id="assignVia" disabled><i data-ico="tag"></i><span class="ink" id="assignText">Gán nguồn</span></button>
+              </div>
+              <div id="sourceHint" role="status"></div>
             </div>
-            <div class="hright">
-              <div class="hbrand"><img src="./logo/meo-192.png" alt="Eri Nguyễn Tools"></div>
-            <span class="badge plain"><i data-ico="lock" class="ic"></i>Chỉ xem</span></div>
-          </div>
-          </div>
-
-        <div class="panel"><div class="toolbar"><i data-ico="users" class="ic"></i><strong>Tài khoản theo nguồn</strong><span class="crumb" id="num-rieng"></span><span class="spacer"></span><div class="search"><i data-ico="search"></i><input type="search" placeholder="Tìm acc, nick, nhóm…" aria-label="Tìm tài khoản" id="find-rieng"></div></div><div class="swipeHint">Vuốt ngang để xem thêm cột</div><div class="tblwrap" tabindex="0"><table><thead><tr><th><span class="ink">Tài khoản</span></th><th><span class="ink">Nick</span></th><th><span class="ink">Nhóm</span></th><th><span class="ink">Thời gian</span></th></tr></thead><tbody id="list-rieng"></tbody></table></div><div class="paging" id="pages-rieng"></div></div></section>
-      <section class="page hide" data-page="px-free">
-        <div class="hero">
-          <span class="hframe"></span>
-          <div class="htop">
-            <div>
-              <span class="eyebrow"><i data-ico="download"></i><span class="ink">Proxy free</span></span>
-              <h2>Proxy free HTTP / HTTPS / SOCKS5 IPv4</h2>
-              <p class="sub">Chỉ xem tài khoản có nhãn proxy free. Bản web không tải hoặc thử proxy.</p>
+            <div id="sourceStart" class="sourceActions hide">
+              <button class="btn" id="sourceAdd"><i data-ico="plus"></i><span class="ink">Thêm hồ sơ</span></button>
+              <button class="btn ghost" id="sourceImport"><i data-ico="import"></i><span class="ink">Nhập acc</span></button>
             </div>
-            <div class="hright">
-              <div class="hbrand"><img src="./logo/meo-192.png" alt="Eri Nguyễn Tools"></div>
-              <span class="badge plain"><i data-ico="lock" class="ic"></i>Chỉ xem</span></div>
-          </div>
-          </div>
-
-        <div class="panel"><div class="toolbar"><i data-ico="users" class="ic"></i><strong>Tài khoản theo nguồn</strong><span class="crumb" id="num-free"></span><span class="spacer"></span><div class="search"><i data-ico="search"></i><input type="search" placeholder="Tìm acc, nick, nhóm…" aria-label="Tìm tài khoản" id="find-free"></div></div><div class="swipeHint">Vuốt ngang để xem thêm cột</div><div class="tblwrap" tabindex="0"><table><thead><tr><th><span class="ink">Tài khoản</span></th><th><span class="ink">Nick</span></th><th><span class="ink">Nhóm</span></th><th><span class="ink">Thời gian</span></th></tr></thead><tbody id="list-free"></tbody></table></div><div class="paging" id="pages-free"></div></div></section>
-      <section class="page hide" data-page="px-device">
-        <div class="hero">
-          <span class="hframe"></span>
-          <div class="htop">
-            <div>
-              <span class="eyebrow"><i data-ico="phone"></i><span class="ink">Proxy mạng máy</span></span>
-              <h2>Proxy mạng máy</h2>
-              <p class="sub">Chỉ xem tài khoản có nhãn mạng máy. Website không đọc hoặc thay đổi cấu hình mạng của thiết bị.</p>
+            <div id="deviceCheck" class="hide">
+              <span id="deviceState" role="status"></span>
+              <button type="button" class="btn ghost sm" id="testDevice"><i data-ico="activity"></i>Kiểm tra mạng</button>
             </div>
-            <div class="hright"><div class="hbrand"><img src="./logo/meo-192.png" alt="Eri Nguyễn Tools"></div><span class="badge plain"><i data-ico="lock" class="ic"></i>Chỉ xem</span></div>
           </div>
         </div>
-        <div class="panel"><div class="toolbar"><i data-ico="users" class="ic"></i><strong>Tài khoản theo nguồn</strong><span class="crumb" id="num-device"></span><span class="spacer"></span><div class="search"><i data-ico="search"></i><input type="search" placeholder="Tìm acc, nick, nhóm…" aria-label="Tìm tài khoản" id="find-device"></div></div><div class="swipeHint">Vuốt ngang để xem thêm cột</div><div class="tblwrap" tabindex="0"><table><thead><tr><th><span class="ink">Tài khoản</span></th><th><span class="ink">Nick</span></th><th><span class="ink">Nhóm</span></th><th><span class="ink">Thời gian</span></th></tr></thead><tbody id="list-device"></tbody></table></div><div class="paging" id="pages-device"></div></div></section>
-      <section class="page hide" data-page="px-tor">
-        <div class="hero">
-          <span class="hframe"></span>
-          <div class="htop">
-            <div>
-              <span class="eyebrow"><i data-ico="lock"></i><span class="ink">Mạng Tor</span></span>
-              <h2>Mạng Tor</h2>
-              <p class="sub">Chỉ xem tài khoản có nhãn Tor trong dữ liệu đã nhập. Bản web không kết nối Tor.</p>
-            </div>
-            <div class="hright"><div class="hbrand"><img src="./logo/meo-192.png" alt="Eri Nguyễn Tools"></div><span class="badge plain"><i data-ico="lock" class="ic"></i>Chỉ xem</span></div>
+        <div class="panel">
+          <div class="toolbar">
+            <i data-ico="users"></i><strong>Tài khoản theo nguồn</strong>
+            <span class="crumb" id="sourceCount" role="status"></span><span class="spacer"></span>
+            <div class="search"><i data-ico="search"></i><input type="search" placeholder="Tìm acc, nick, nhóm…" aria-label="Tìm tài khoản" id="sourceSearch"></div>
           </div>
+          <div class="tblwrap" tabindex="0">
+            <table aria-label="Tài khoản theo nguồn">
+              <thead><tr><th>Tài khoản</th><th>Nick</th><th>Nhóm</th><th>Thời gian</th><th>Thao tác</th></tr></thead>
+              <tbody id="sourceList"></tbody>
+            </table>
+          </div>
+          <div class="paging" id="sourcePages"></div>
         </div>
-        <div class="panel"><div class="toolbar"><i data-ico="users" class="ic"></i><strong>Tài khoản theo nguồn</strong><span class="crumb" id="num-tor"></span><span class="spacer"></span><div class="search"><i data-ico="search"></i><input type="search" placeholder="Tìm acc, nick, nhóm…" aria-label="Tìm tài khoản" id="find-tor"></div></div><div class="swipeHint">Vuốt ngang để xem thêm cột</div><div class="tblwrap" tabindex="0"><table><thead><tr><th><span class="ink">Tài khoản</span></th><th><span class="ink">Nick</span></th><th><span class="ink">Nhóm</span></th><th><span class="ink">Thời gian</span></th></tr></thead><tbody id="list-tor"></tbody></table></div><div class="paging" id="pages-tor"></div></div></section>
+        <details id="providerLogos" class="panel hide"><summary class="phead"><i data-ico="store" class="ic"></i><span class="ink">Biểu trưng nhà cung cấp</span></summary><div class="pbody nhas"><div class="nha"><div class="lg"><img loading="lazy" src="./logo/ckey.png" alt="ckey"></div></div><div class="nha"><div class="lg"><img loading="lazy" src="./logo/geonode.svg" alt="geonode"></div></div><div class="nha"><div class="lg"><img loading="lazy" src="./logo/hdfuturetech.jpg" alt="hdfuturetech"></div></div><div class="nha"><div class="lg"><img loading="lazy" src="./logo/homeproxy.svg" alt="homeproxy"></div></div><div class="nha"><div class="lg"><img loading="lazy" src="./logo/iproyal.png" alt="iproyal"></div></div><div class="nha"><div class="lg"><img loading="lazy" src="./logo/nrproxy.png" alt="nrproxy"></div></div><div class="nha"><div class="lg"><img loading="lazy" src="./logo/proxyfarm.jpg" alt="proxyfarm"></div></div><div class="nha"><div class="lg"><img loading="lazy" src="./logo/proxysocks5.png" alt="proxysocks5"></div></div><div class="nha"><div class="lg"><img loading="lazy" src="./logo/proxyvn.png" alt="proxyvn"></div></div><div class="nha"><div class="lg"><img loading="lazy" src="./logo/shopmmovn.png" alt="shopmmovn"></div></div><div class="nha"><div class="lg"><img loading="lazy" src="./logo/tmproxy.png" alt="tmproxy"></div></div><div class="nha"><div class="lg"><img loading="lazy" src="./logo/topproxy.png" alt="topproxy"></div></div><div class="nha"><div class="lg"><img loading="lazy" src="./logo/tuychinh.svg" alt="tuychinh"></div></div><div class="nha"><div class="lg"><img loading="lazy" src="./logo/vpsttt.png" alt="vpsttt"></div></div><div class="nha"><div class="lg"><img loading="lazy" src="./logo/webshare.png" alt="webshare"></div></div><div class="nha"><div class="lg"><img loading="lazy" src="./logo/zingproxy.png" alt="zingproxy"></div></div></div></details>
+      </section>
       <section class="page hide" data-page="acc">
         <div class="hero">
           <span class="hframe"></span>
@@ -282,6 +254,7 @@
             <button id="clearMode" class="btn sm ghost hide"><span class="ink">Bỏ bộ lọc</span></button><span class="crumb" id="accCount" role="status"></span>
             <button type="button" class="btn line sm" data-go="nhap"><i data-ico="import" class="ic"></i><span class="ink">Nhập acc</span></button><span class="spacer"></span>
             <button class="btn ghost sm js-xuat"><i data-ico="download" class="ic"></i><span class="ink">Xuất file</span></button>
+            <button class="btn ghost sm" id="bulkVia" disabled><i data-ico="tag"></i><span class="ink">Gán nguồn</span></button>
             <button class="btn danger sm" id="delGrp"><i data-ico="trash" class="ic"></i><span class="ink">Xóa nhóm</span></button>
             <button class="btn danger sm" id="delSel"><i data-ico="trash" class="ic"></i><span class="ink">Xóa đã chọn</span></button>
             <button class="btn danger sm" id="delAllAcc"><i data-ico="trash" class="ic"></i><span class="ink">Xóa tất cả</span></button>
@@ -325,6 +298,7 @@ linhnguyen,Linh,123456,Bạn bè,4</pre></details></div>
             <div class="phead"><i data-ico="folder" class="ic"></i><h3>Lưu vào</h3></div>
             <div class="pbody">
               <div class="field"><label for="impGroup"><span class="ink">Nhóm lưu</span></label><input id="impGroup" placeholder="Tên nhóm (tùy chọn)" maxlength="60" list="groupList"><datalist id="groupList"></datalist></div>
+              <div class="field"><label for="impVia"><span class="ink">Nguồn proxy cho tài khoản mới</span></label><select id="impVia"></select></div>
               <div class="btns"><button class="btn block" id="importBtn"><i data-ico="import" class="ic"></i><span class="ink">Nhập vào kho</span></button><button type="button" class="btn line block hide" id="stopImp"><i data-ico="stop" class="ic"></i><span class="ink">Dừng</span></button></div>
               <p class="hint">Để trống để giữ nhóm trong tệp. Tài khoản chưa có nhóm sẽ vào “Có sẵn”. Tên trùng sẽ được bỏ qua.</p>
             <div id="impStatus" role="status" class="hint"></div><div class="btns hide" id="importActions"><button type="button" class="btn ghost sm" id="afterImport"><i data-ico="users" class="ic"></i><span class="ink">Xem danh sách</span></button><button type="button" class="btn line sm" id="again"><i data-ico="plus" class="ic"></i><span class="ink">Nhập tiếp</span></button></div></div>
@@ -403,6 +377,24 @@ linhnguyen,Linh,123456,Bạn bè,4</pre></details></div>
 </div>
 
 <div class="mask hide" id="mask"></div>
+<div class="modal hide" id="sourceDialog" role="dialog" aria-modal="true" aria-labelledby="viaTitle" aria-describedby="viaSummary">
+  <div class="mhead">
+    <i data-ico="tag"></i><b id="viaTitle">Đổi nguồn proxy</b><span class="spacer"></span>
+    <button type="button" class="iconbtn" id="closeVia" aria-label="Đóng"><i data-ico="x"></i></button>
+  </div>
+  <div class="mbody">
+    <p id="viaSummary"></p>
+    <div class="field">
+      <label for="viaChoice">Nguồn proxy</label>
+      <select id="viaChoice"></select>
+    </div>
+    <p class="hint" id="viaPreview" role="status"></p>
+  </div>
+  <div class="mfoot">
+    <button class="btn line" id="cancelVia">Hủy</button><span class="spacer"></span>
+    <button class="btn" id="saveVia" disabled><i data-ico="check"></i><span class="ink" id="saveViaLabel">Lưu thay đổi</span></button>
+  </div>
+</div>
 <div class="modal hide" id="profileDialog" role="dialog" aria-modal="true" aria-labelledby="profileTitle" aria-describedby="profileIntro">
   <div class="mhead">
     <img src="./logo/meo-64.png" width="32" height="32" alt="">
@@ -420,6 +412,7 @@ linhnguyen,Linh,123456,Bạn bè,4</pre></details></div>
       <label for="profileNick">Tên nhân vật hoặc biệt danh</label>
       <input id="profileNick" type="text" maxlength="40" placeholder="Ví dụ Mèo Trắng" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-describedby="profilePrivacy profileError">
       <p id="profilePrivacy">Chỉ nhập biệt danh. Không nhập email, mật khẩu hay mã OTP.</p>
+      <div class="field"><label for="profileVia">Nguồn proxy</label><select id="profileVia"></select></div>
     </div>
     <p id="profileMemory" class="hide">Trình duyệt đang chặn lưu dữ liệu. Hồ sơ mới chỉ dùng được đến khi đóng hoặc tải lại thẻ này.</p>
     <p id="profileError" role="alert"></p>
@@ -527,11 +520,12 @@ linhnguyen,Linh,123456,Bạn bè,4</pre></details></div>
 
 <div id="toast" role="status"></div>
 
-<script src="./original.js" defer></script><script src="./web.js?v=8" type="module"></script><div class="modal hide" id="edit" role="dialog" aria-label="Thông tin tài khoản" aria-modal="true">
+<script src="./original.js" defer></script><script src="./web.js?v=9" type="module"></script><div class="modal hide" id="edit" role="dialog" aria-label="Thông tin tài khoản" aria-modal="true">
   <div class="mhead"><i class="ic" data-ico="user"></i><b id="editTitle">Thông tin tài khoản</b><span class="spacer"></span><button class="iconbtn" id="closeEdit" aria-label="Đóng"><i data-ico="x"></i></button></div>
   <div class="mbody"><div class="grid2">
     <div><label for="eGroup"><span class="ink">Nhóm</span></label><input id="eGroup" list="groupList" maxlength="60"></div>
     <div><label for="eNick"><span class="ink">Tên nhân vật</span></label><input id="eNick" maxlength="80"></div>
+    <div><label for="eVia"><span class="ink">Nguồn proxy</span></label><select id="eVia"></select></div>
     <div><label for="eFriend"><span class="ink">Mã kết bạn</span></label><input id="eFriend" maxlength="60"></div>
     <div><label for="eRole"><span class="ink">Role ID</span></label><input id="eRole" maxlength="60"></div>
     <div><label for="eQuest"><span class="ink">Số nhiệm vụ tân thủ đã làm</span></label><input id="eQuest" type="number" min="0" max="9999" inputmode="numeric"></div>

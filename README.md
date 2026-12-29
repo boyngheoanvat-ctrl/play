@@ -31,6 +31,14 @@ Nhạc nền tự phát và lặp lại khi mở web. Nếu trình duyệt chặ
 
 Các tính năng này hoạt động trên dữ liệu người dùng ghi nhận trong trình duyệt. Trang không kết nối phiên game, tự điều khiển nhân vật, đọc thực thể ẩn, mua vật phẩm hay xác minh tài khoản. Xóa hồ sơ cũng xóa dữ liệu tiện ích riêng của hồ sơ đó. Danh sách tài khoản xuất ra không chứa dữ liệu tiện ích.
 
-**Chạy, Farm nhân sâm và Nguồn proxy** hiển thị thông tin đã nhập. Website không tự chơi hoặc đổi IP.
+**Chạy và Farm nhân sâm** hiển thị thông tin đã nhập. Website không tự chơi.
+
+### Quản lý nguồn proxy
+
+Mở [Proxy mạng máy](https://eri-play-together-45bbb9.pages.dev/#px-device) hoặc một nguồn khác trong **Nguồn proxy**. Chọn **Tài khoản** hoặc **Cả nhóm**, chọn tên trong menu rồi bấm **Gán nguồn**. Với nhóm, hãy kiểm tra số tài khoản sẽ thay đổi và bấm **Lưu thay đổi**.
+
+- Muốn đổi hoặc gỡ nguồn, bấm **Đổi nguồn** cạnh tên tài khoản. Chọn **Gỡ nguồn** để giữ hồ sơ và bỏ liên kết với nguồn hiện tại.
+- Trong **Danh sách**, đánh dấu nhiều tài khoản rồi bấm **Gán nguồn**. Khi nhập danh sách, mặc định web giữ nguồn trong tệp. Khi xuất, chọn cột **Nguồn** để lưu lại lựa chọn.
+- Web lưu nguồn trong trình duyệt. **Kiểm tra mạng** đo thời gian phản hồi của website qua kết nối hiện tại. Thao tác gán nguồn không kết nối proxy, đổi IP hay thay đổi cài đặt mạng của thiết bị.
 
 Có thể phục vụ trực tiếp thư mục này bằng máy chủ web tĩnh. Khi thử trên máy, chạy `python3 -m http.server 8000 --bind 127.0.0.1` rồi truy cập [trang cục bộ](http://127.0.0.1:8000/).
