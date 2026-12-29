@@ -54,3 +54,23 @@ Mở [Proxy mạng máy](https://eri-play-together-45bbb9.pages.dev/#px-device) 
 - Web lưu nguồn trong trình duyệt. **Kiểm tra mạng** đo thời gian phản hồi của website qua kết nối hiện tại. Thao tác gán nguồn không kết nối proxy, đổi IP hay thay đổi cài đặt mạng của thiết bị.
 
 Cloudflare Pages chạy `_worker.js` cho các đường dẫn trong `_routes.json`. Chạy máy chủ tĩnh chỉ hỗ trợ các chức năng cục bộ. Khi thử trên máy, chạy `python3 -m http.server 8000 --bind 127.0.0.1` rồi truy cập [trang cục bộ](http://127.0.0.1:8000/).
+
+## Kiểm thử đăng nhập mẫu và hồ sơ Eri
+
+[login-sim](./login-sim/sim-login.mjs) chạy bằng Node.js 20 trở lên. Từ thư mục gốc của kho mã, cài Playwright và chạy thử với bản web trên máy.
+
+```sh
+cd login-sim
+npm ci
+npx playwright install chromium
+npm test
+```
+
+Sau khi cài đặt, `npm test` chạy ngoại tuyến. Để kiểm tra bản đang chạy trên [Cloudflare Pages](https://eri-play-together-45bbb9.pages.dev/), dùng `npm start` trong cùng thư mục. Bạn có thể đặt `TARGET_URL` để kiểm tra một bản Eri khác, ví dụ `TARGET_URL=http://127.0.0.1:8000 npm start` khi đã mở máy chủ cục bộ.
+
+Cả hai lệnh đều kiểm tra hai việc dưới đây.
+
+1. **Đăng nhập mẫu.** Playwright tự phục vụ biểu mẫu thử, lưu `session.json` trong thư mục tạm, mở lại bằng một phiên trình duyệt mới rồi xóa tệp. Có thể bỏ cả hai biến môi trường hoặc dùng đúng cặp mẫu `TEST_USER=tai_khoan_test TEST_PASS=mat_khau_test`. Không nhập thông tin tài khoản thật.
+2. **Hồ sơ Eri.** Playwright kiểm tra nút mở cổng Zing ID, mô phỏng thẻ đích và lưu biệt danh **Eri Kiểm Thử** trên thẻ Eri. Lần mở lại phải hiện đúng biệt danh và đúng một hồ sơ. Dữ liệu hồ sơ chỉ được giữ trong bộ nhớ khi chạy thử. Không gửi thông tin đăng nhập đến VNG hay xác minh tài khoản game.
+
+Khi cả hai bước đều đạt, chương trình in hai dấu ✓ và thoát với mã 0. Nếu đã có Chromium trên máy, bạn có thể đặt `CHROMIUM_EXECUTABLE_PATH` trỏ tới tệp thực thi đó.

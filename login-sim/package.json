@@ -1,0 +1,15 @@
+{
+  "name": "login-sim",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kiểm thử đăng nhập mẫu và khôi phục hồ sơ Eri với Chromium",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node sim-login.mjs --local",
+    "start": "node sim-login.mjs"
+  },
+  "type": "module",
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}
