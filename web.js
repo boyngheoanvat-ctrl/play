@@ -1,5 +1,5 @@
 import {modes,viaKinds,viaLabels,stateOf,stateNames,fold,match,uniqueKey,localProfile,cleanRecord,columns,parseInput,addRecords,fieldValue,filterExport,serialize} from "./records.js";
-import {createTools} from "./tools.js?v=8";
+import {createTools} from "./tools.js?v=9";
 import {initTMProxy} from "./tmproxy.js?v=12";
 import {startStorage,persist} from "./storage.js?v=10";
 

@@ -192,12 +192,13 @@ export function createTools({openLocalProfile,go,download,copyText,toast,alertUs
       const complete=j.done===j.goal;
       const state=complete?"Đã đủ":j.ready?"Đến giờ":j.left?"Tạm dừng · "+clock(j.left):j.due?clock(j.due-Date.now()):"Đang theo dõi";
       const op=j.due?btn("calendar","Tải lịch",i)+btn("pause","Tạm dừng",i):j.interval?btn("start",j.left?"Tiếp tục":"Hẹn lại",i):"";
-      const add=j.item?"Ghi +"+n(Math.min(j.amount,j.goal-j.done)):"Đã kiểm tra";
+      const amount=Math.min(j.amount,j.goal-j.done);
+      const record=j.item&&amount===1?"":btn("record",j.item?"Ghi +"+n(amount):"Đã kiểm tra",i,"accent");
       return `<div class="tkJob ${j.ready?"isDue":""}">
         <div class="tkRow"><b class="tkFlex">${H(j.label)}</b><strong data-time="${i}">${H(state)}</strong></div>
         <progress value="${j.done}" max="${j.goal}"></progress>
         <div class="tkRow"><small class="tkFlex">${title(j.key)} · ${n(j.done)} / ${n(j.goal)}${j.item?" · "+H(j.item):""}</small>
-        ${complete?"":op+btn("record",add,i,"accent")}${btn("remove",complete?"Dọn":"Hủy",i)}</div>
+        ${complete?"":op+record}${btn("remove",complete?"Dọn":"Hủy",i)}</div>
       </div>`;
     }).join("")):"";
   }
