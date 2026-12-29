@@ -33,6 +33,14 @@ Các tính năng này hoạt động trên dữ liệu người dùng ghi nhận
 
 **Chạy và Farm nhân sâm** hiển thị thông tin đã nhập. Website không tự chơi.
 
+### Điều khiển TMProxy
+
+1. Mở [Proxy xoay](https://eri-play-together-45bbb9.pages.dev/#px-xoay). **Tải khu vực** lấy danh mục công khai mà không cần key.
+2. Nhập API key TMProxy của bạn ngay trong mục này. Chọn **Xem IP** để nhận địa chỉ IP và cổng nếu gói có hỗ trợ. Không dán key vào danh sách tài khoản hoặc gửi trong chat.
+3. Chọn khu vực nếu muốn, bấm **Đổi IP** rồi **Xác nhận đổi**. Kiểm tra địa chỉ sau khi nhận kết quả. Nếu kết nối bị gián đoạn, hãy chọn **Xem IP** trước khi gửi yêu cầu mới. Đổi IP có thể làm ngắt kết nối đang sử dụng proxy.
+
+Khi xem hoặc đổi IP, trình duyệt chuyển key qua Cloudflare Pages của trang đến [API TMProxy](https://docs.tmproxy.com/tmproxy-apis/). Mã ứng dụng không ghi key vào kho dữ liệu, tệp xuất hoặc nhật ký. Nút **Xóa** và thao tác rời mục Proxy xoay sẽ xóa key khỏi ô nhập. Đổi IP áp dụng cho proxy của gói TMProxy. Mạng của điện thoại và kết nối game vẫn giữ nguyên.
+
 ### Quản lý nguồn proxy
 
 Mở [Proxy mạng máy](https://eri-play-together-45bbb9.pages.dev/#px-device) hoặc một nguồn khác trong **Nguồn proxy**. Chọn **Tài khoản** hoặc **Cả nhóm**, chọn tên trong menu rồi bấm **Gán nguồn**. Với nhóm, hãy kiểm tra số tài khoản sẽ thay đổi và bấm **Lưu thay đổi**.
@@ -41,4 +49,4 @@ Mở [Proxy mạng máy](https://eri-play-together-45bbb9.pages.dev/#px-device) 
 - Trong **Danh sách**, đánh dấu nhiều tài khoản rồi bấm **Gán nguồn**. Khi nhập danh sách, mặc định web giữ nguồn trong tệp. Khi xuất, chọn cột **Nguồn** để lưu lại lựa chọn.
 - Web lưu nguồn trong trình duyệt. **Kiểm tra mạng** đo thời gian phản hồi của website qua kết nối hiện tại. Thao tác gán nguồn không kết nối proxy, đổi IP hay thay đổi cài đặt mạng của thiết bị.
 
-Có thể phục vụ trực tiếp thư mục này bằng máy chủ web tĩnh. Khi thử trên máy, chạy `python3 -m http.server 8000 --bind 127.0.0.1` rồi truy cập [trang cục bộ](http://127.0.0.1:8000/).
+Cloudflare Pages chạy `_worker.js` cho các đường dẫn trong `_routes.json`. Chạy máy chủ tĩnh chỉ hỗ trợ các chức năng cục bộ. Khi thử trên máy, chạy `python3 -m http.server 8000 --bind 127.0.0.1` rồi truy cập [trang cục bộ](http://127.0.0.1:8000/).

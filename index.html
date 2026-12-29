@@ -8,7 +8,7 @@
 <link rel="modulepreload" href="./menu.js">
 <link rel="modulepreload" href="./tool-model.js">
 <link rel="modulepreload" href="./tools.js?v=8">
-<link rel="modulepreload" href="./web.js?v=10">
+<link rel="modulepreload" href="./web.js?v=11">
 <title>Eri Nguyễn Tools — Play Together</title>
 <link rel="icon" type="image/png" href="./logo/meo-64.png">
 <link rel="preload" as="image" href="./anime.webp" type="image/webp" media="(min-width:761px) and (aspect-ratio > 1/1)">
@@ -18,7 +18,7 @@
 <meta name="theme-color" content="#302653">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="./original.css"><link rel="stylesheet" href="./web.css"><link rel="stylesheet" href="./eri.css"><link rel="stylesheet" href="./anime.css"><link rel="stylesheet" href="./tools.css?v=8"><link rel="stylesheet" href="./sources.css?v=9"><link rel="apple-touch-icon" href="./logo/meo-180.png"><meta name="description" content="Eri Nguyễn Tools — Quản lý nhóm tài khoản và theo dõi tiến trình Play Together trên thiết bị của bạn."><meta name="referrer" content="no-referrer"></head>
+<link rel="stylesheet" href="./original.css"><link rel="stylesheet" href="./web.css"><link rel="stylesheet" href="./eri.css"><link rel="stylesheet" href="./anime.css"><link rel="stylesheet" href="./tools.css?v=8"><link rel="stylesheet" href="./sources.css?v=11"><link rel="apple-touch-icon" href="./logo/meo-180.png"><meta name="description" content="Eri Nguyễn Tools — Quản lý nhóm tài khoản và theo dõi tiến trình Play Together trên thiết bị của bạn."><meta name="referrer" content="no-referrer"></head>
 <body>
 <audio id="bgMusic" src="./nhac-nen.mp3" autoplay loop playsinline preload="auto"></audio>
 <script src="./music.js" defer></script>
@@ -186,9 +186,47 @@
             <div>
               <span class="eyebrow"><i data-ico="globe"></i><span class="ink">Nguồn proxy</span></span>
               <h2 id="sourceTitle"></h2>
-              <p class="sub">Gán nguồn cho hồ sơ trên máy. IP và cài đặt mạng vẫn giữ nguyên.</p>
+              <p class="sub" id="sourceIntro">Gán nguồn cho hồ sơ trên máy. IP và cài đặt mạng vẫn giữ nguyên.</p>
             </div>
             <div class="hright"><div class="hbrand"><img src="./logo/meo-192.png" alt=""></div></div>
+            <div id="tmPanel" hidden>
+              <div class="tmHead">
+                <img src="./logo/tmproxy.png" width="30" height="30" alt="">
+                <strong>TMProxy</strong>
+                <a href="https://docs.tmproxy.com/tmproxy-apis/" target="_blank" rel="noopener noreferrer">Hướng dẫn API ↗</a>
+              </div>
+              <label for="tmKey">API key TMProxy</label>
+              <div class="tmRow">
+                <input type="password" id="tmKey" placeholder="Nhập key TMProxy của bạn" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="off" maxlength="512" aria-describedby="tmPrivacy">
+                <button type="button" id="tmClear" class="btn ghost" aria-label="Xóa key và kết quả">Xóa</button>
+              </div>
+              <div id="tmPrivacy">Chỉ nhập key TMProxy của bạn. Khi bạn xem hoặc đổi IP, key đi qua máy chủ Cloudflare của web đến TMProxy. Web không lưu key.</div>
+              <label for="tmRegion">Khu vực khi đổi IP</label>
+              <div class="tmRow">
+                <select id="tmRegion"><option value="0">Tự động</option></select>
+                <button type="button" id="tmLocations" class="btn ghost"><i data-ico="download"></i>Tải khu vực</button>
+              </div>
+              <div class="sourceActions tmButtons">
+                <button type="button" class="btn" id="tmGet"><i data-ico="globe"></i><span class="ink">Xem IP</span></button>
+                <button type="button" class="btn" id="tmNew"><i data-ico="rotate"></i><span class="ink">Đổi IP</span></button>
+              </div>
+              <div id="tmConfirm" hidden>
+                <strong>Xác nhận đổi IP proxy?</strong>
+                <div id="tmConfirmText"></div>
+                <div class="sourceActions">
+                  <button type="button" class="btn line" id="tmCancel">Hủy</button>
+                  <button type="button" class="btn" id="tmApprove">Xác nhận đổi</button>
+                </div>
+              </div>
+              <div id="tmStatus" role="status" aria-live="polite"></div>
+              <div id="tmResult" hidden>
+                <div class="tmResultRow"><span>IP công khai</span><b id="tmIP"></b></div>
+                <div class="tmResultRow"><span>HTTP(S)</span><b id="tmHttp"></b></div>
+                <div class="tmResultRow"><span>SOCKS5</span><b id="tmSocks"></b></div>
+              </div>
+              <div id="tmWait"></div>
+            </div>
+            <div id="sourceLocal" class="hide"><strong>Gán nguồn cho hồ sơ</strong><div>Lựa chọn này chỉ lưu trong danh sách trên máy.</div></div>
             <div id="sourcePicker" class="hide">
               <div class="sourceModes" role="group" aria-label="Gán theo">
                 <button type="button" id="byAccount" aria-pressed="true"><i data-ico="user"></i>Tài khoản</button>
@@ -525,7 +563,7 @@ linhnguyen,Linh,123456,Bạn bè,4</pre></details></div>
 
 <div id="toast" role="status"></div>
 
-<script src="./original.js" defer></script><script src="./web.js?v=10" type="module"></script><div class="modal hide" id="edit" role="dialog" aria-label="Thông tin tài khoản" aria-modal="true">
+<script src="./original.js" defer></script><script src="./web.js?v=11" type="module"></script><div class="modal hide" id="edit" role="dialog" aria-label="Thông tin tài khoản" aria-modal="true">
   <div class="mhead"><i class="ic" data-ico="user"></i><b id="editTitle">Thông tin tài khoản</b><span class="spacer"></span><button class="iconbtn" id="closeEdit" aria-label="Đóng"><i data-ico="x"></i></button></div>
   <div class="mbody"><div class="grid2">
     <div><label for="eGroup"><span class="ink">Nhóm</span></label><input id="eGroup" list="groupList" maxlength="60"></div>

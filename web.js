@@ -1,5 +1,6 @@
 import {modes,viaKinds,viaLabels,stateOf,stateNames,fold,match,uniqueKey,localProfile,cleanRecord,columns,parseInput,addRecords,fieldValue,filterExport,serialize} from "./records.js";
 import {createTools} from "./tools.js?v=8";
+import {initTMProxy} from "./tmproxy.js?v=11";
 import {startStorage,persist} from "./storage.js?v=10";
 
 const all=(query,parent=document)=>Array.from(parent.querySelectorAll(query));
@@ -86,11 +87,13 @@ function theme(dark){
   qs('meta[name="theme-color"]').content=dark?"#17132e":"#302653";
 }
 on("btnTheme",()=>{const d=!document.documentElement.classList.contains("dark");theme(d);writePref("ptgTheme",d?"dark":"light")});
+const clearTMProxy=initTMProxy();
 function go(key,remember=true){
   const route=key;
   if(/^(tu-dong|tien-ich)\//.test(key))key=key.split("/")[0];
   if(!Object.hasOwn(pages,key))key="tongquan";
   currentRoute=key==="tu-dong"||key==="tien-ich"?route:key;
+  if(where==="px-xoay"&&key!==where)clearTMProxy();
   where=key;
   const section=key.startsWith("px-")?"sources":key;
   for(const sec of all(".page"))sec.classList.toggle("hide",sec.dataset.page!==section);
@@ -516,6 +519,9 @@ function drawSource(k){
     $("sourceList").closest(".tblwrap").scrollTop=0;
   }
   setTxt("sourceTitle",sourceName(k));
+  $("tmPanel").hidden=k!=="xoay";
+  show("sourceLocal",k==="xoay");
+  setTxt("sourceIntro",k==="xoay"?"Xem và đổi IP của proxy TMProxy. IP của điện thoại và kết nối game vẫn giữ nguyên.":"Gán nguồn cho hồ sơ trên máy. IP và cài đặt mạng vẫn giữ nguyên.");
   show("sourcePicker",records.length>0);show("sourceStart",!records.length);
   show("providerLogos",k==="xoay");show("deviceCheck",k==="device");
   sourceChoices();
