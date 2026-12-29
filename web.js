@@ -1,6 +1,6 @@
 import {modes,viaKinds,viaLabels,stateOf,stateNames,fold,match,uniqueKey,localProfile,cleanRecord,columns,parseInput,addRecords,fieldValue,filterExport,serialize} from "./records.js";
 import {createTools} from "./tools.js?v=8";
-import {startStorage,persist} from "./storage.js";
+import {startStorage,persist} from "./storage.js?v=10";
 
 const all=(query,parent=document)=>Array.from(parent.querySelectorAll(query));
 const qs=(query,parent=document)=>parent.querySelector(query);
@@ -185,6 +185,7 @@ function closePanel(){
     $("pickProfile").replaceChildren();
   }
   if(popup==="sourceDialog")pendingVia=[];
+  if(popup==="confirmBox")deletion=null;
   show(popup,false);show("mask",false);$("app").inert=false;
   popup=null;returnFocus?.focus({preventScroll:true});
 }
@@ -726,7 +727,7 @@ on("confirmDelete",async()=>{
     await saveRows(records.filter(r=>!deletion.has(r.name)));
     toolbox.removeScopes(removed);closePanel();
     const msg="Đã xóa "+num(size)+" tài khoản.";writeLog("STATUS",msg);toast(msg);
-  }catch(e){problem(e)}finally{busy=false;deletion=null}
+  }catch(e){problem(e)}finally{busy=false}
 });
 
 function resetFile(){
@@ -850,7 +851,7 @@ on("ktChay",async()=>{
   try{
     const tests=[];
     function test(title,ok,detail){tests.push({title,ok,detail})}
-    test("Kho dữ liệu",storeMode!=="memory",({database:"IndexedDB",local:"Bộ nhớ cục bộ",memory:"Chỉ giữ dữ liệu trong tab này"})[storeMode]+" · "+num(records.length)+" acc");
+    test("Kho dữ liệu",Boolean(storeMode)&&storeMode!=="memory",storeMode?({database:"IndexedDB",local:"Bộ nhớ cục bộ",memory:"Chỉ giữ dữ liệu trong tab này"})[storeMode]+" · "+num(records.length)+" acc":"Chưa mở được kho dữ liệu");
     test("Đọc tệp",typeof File!=="undefined"&&typeof File.prototype.text==="function","TXT, CSV, JSON, JSONL");
     test("Tải tệp",typeof URL.createObjectURL==="function"&&"download" in document.createElement("a"),"Xuất danh sách và nhật ký");
     test("Sao chép",Boolean(navigator.clipboard?.writeText),navigator.clipboard?.writeText?"Có hỗ trợ bộ nhớ tạm":"Trình duyệt có thể chặn thao tác sao chép.");
@@ -869,16 +870,30 @@ on("ktChay",async()=>{
   }catch(e){problem(e)}finally{$("ktChay").disabled=false}
 });
 on("ktCopy",()=>copyText(diagnosticsText));
-async function start(){
+async function loadRecords(){
   $("importBtn").disabled=true;
-  veIco();theme(readPref("ptgTheme")==="dark");initNav();notifyBtnState();
-  $("importBtn").title="Nhập vào trình duyệt này";
-  const storage=await startStorage();
+  $("retryStorage").disabled=true;
+  show("retryStorage",false);
+  setTxt("storeMessage","Đang mở danh sách trên thiết bị…");
+  const waiting=setTimeout(()=>show("storeNotice",true),500);
+  let storage;
+  try{
+    storage=await startStorage();
+  }catch(e){
+    setTxt("storeMessage",e.message);
+    show("storeNotice",true);show("retryStorage",true);
+    $("retryStorage").disabled=false;
+    writeLog("WARN",e.message);
+    return;
+  }finally{clearTimeout(waiting)}
   storeMode=storage.mode;
   records=storage.records.map(r=>cleanRecord(r)).filter(Boolean);
+  show("retryStorage",false);
+  show("storeNotice",storeMode!=="database");
   if(storeMode==="memory"){
-    show("storeNotice",true);
-    setTxt("storeNotice","Trình duyệt đã chặn lưu trữ. Hãy xuất tệp trước khi đóng hoặc tải lại tab này.");
+    setTxt("storeMessage","Trình duyệt đã chặn lưu trữ. Hãy xuất tệp trước khi đóng hoặc tải lại tab này.");
+  }else if(storeMode==="local"){
+    setTxt("storeMessage","Trình duyệt đã chặn IndexedDB. Danh sách này dùng kho cục bộ riêng. Hãy xuất tệp trước khi đổi cài đặt trình duyệt.");
   }
   refresh();
   showRoute(readPref("ptgTrang")||"tongquan");
@@ -887,5 +902,14 @@ async function start(){
   if(!records.length)writeLog("INFO","Chọn Thêm hồ sơ để lưu biệt danh hoặc Nhập acc để nhập danh sách.");
   $("importBtn").disabled=false;
 }
-start().catch(e=>{show("storeNotice",true);setTxt("storeNotice","Không mở được kho dữ liệu. Vui lòng tải lại trang.");problem(e)});
-
+function loadList(){
+  loadRecords().catch(e=>{
+    show("storeNotice",true);
+    setTxt("storeMessage","Không hiển thị được danh sách. Vui lòng tải lại trang.");
+    problem(e);
+  });
+}
+veIco();theme(readPref("ptgTheme")==="dark");initNav();notifyBtnState();
+$("importBtn").title="Nhập vào trình duyệt này";
+on("retryStorage",loadList);
+loadList();

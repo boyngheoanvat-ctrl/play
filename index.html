@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="modulepreload" href="./records.js">
-<link rel="modulepreload" href="./storage.js">
+<link rel="modulepreload" href="./storage.js?v=10">
 <link rel="modulepreload" href="./menu.js">
 <link rel="modulepreload" href="./tool-model.js">
 <link rel="modulepreload" href="./tools.js?v=8">
-<link rel="modulepreload" href="./web.js?v=9">
+<link rel="modulepreload" href="./web.js?v=10">
 <title>Eri Nguyễn Tools — Play Together</title>
 <link rel="icon" type="image/png" href="./logo/meo-64.png">
 <link rel="preload" as="image" href="./anime.webp" type="image/webp" media="(min-width:761px) and (aspect-ratio > 1/1)">
@@ -77,7 +77,12 @@
     </nav>
 
     <div class="content" id="content" role="main" aria-labelledby="pgTitle">
-      <div class="notice hide" id="storeNotice" role="alert"></div><section class="page" data-page="tongquan">
+      <div class="notice hide" id="storeNotice" role="alert">
+        <div><p id="storeMessage"></p>
+          <button type="button" class="btn ghost sm hide" id="retryStorage"><i data-ico="rotate"></i><span class="ink">Thử lại</span></button>
+        </div>
+      </div>
+      <section class="page" data-page="tongquan">
         <div class="hero">
           <span class="hframe"></span>
           <div class="htop">
@@ -520,7 +525,7 @@ linhnguyen,Linh,123456,Bạn bè,4</pre></details></div>
 
 <div id="toast" role="status"></div>
 
-<script src="./original.js" defer></script><script src="./web.js?v=9" type="module"></script><div class="modal hide" id="edit" role="dialog" aria-label="Thông tin tài khoản" aria-modal="true">
+<script src="./original.js" defer></script><script src="./web.js?v=10" type="module"></script><div class="modal hide" id="edit" role="dialog" aria-label="Thông tin tài khoản" aria-modal="true">
   <div class="mhead"><i class="ic" data-ico="user"></i><b id="editTitle">Thông tin tài khoản</b><span class="spacer"></span><button class="iconbtn" id="closeEdit" aria-label="Đóng"><i data-ico="x"></i></button></div>
   <div class="mbody"><div class="grid2">
     <div><label for="eGroup"><span class="ink">Nhóm</span></label><input id="eGroup" list="groupList" maxlength="60"></div>
